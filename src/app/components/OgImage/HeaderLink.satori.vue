@@ -170,7 +170,10 @@ const displayDescription = computed(() => hierarchy.value?.description || props.
       </h1>
 
       <!-- h4 / Verse (Centered with subtle border so it stays inside Messenger's 630x630 center crop) -->
-      <div class="border-l-4 border-[#00DC82] pl-6 py-2 max-w-[920px] text-left">
+      <div
+        style="border-left: 4px solid #00DC82;"
+        class="pl-6 py-2 max-w-[920px] text-left"
+        >
         <p class="text-[34px] leading-snug font-semibold text-[#00DC82] line-clamp-3">
           {{ displayDescription }}
         </p>

@@ -115,7 +115,7 @@ const d = computed(() => {
       </svg>
     </div>
 
-    <div class="relative z-10 flex flex-col p-16 pt-24">
+    <div class="relative flex flex-col p-16 pt-24">
       <p class="text-[#00DC82] uppercase font-bold text-[32px] tracking-wide mb-6">
         {{ h }}
       </p>
@@ -135,7 +135,7 @@ const d = computed(() => {
       </p>
     </div>
 
-    <div class="relative z-10 flex items-center justify-center bg-[#1e293b] py-10 border-t-[6px] border-[#00DC82]">
+    <div class="relative flex items-center justify-center bg-[#1e293b] py-10 border-t-[6px] border-[#00DC82]">
       <span class="text-[#00DC82] text-[28px] font-mono tracking-[0.2em] uppercase">
         CHURCH-POSTIL.VERCEL.APP
       </span>

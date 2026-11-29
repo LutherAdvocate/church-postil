@@ -49,7 +49,7 @@ console.log('Running Root.satori og-image component')
     </div>
 
     <!-- Centered main content (matches HeaderLink) -->
-    <div class="flex-1 flex flex-col items-center justify-center text-center px-20 pt-8 relative z-10">
+    <div class="flex-1 flex flex-col items-center justify-center text-center px-20 pt-8 relative">
       <p
         v-if="props.headline"
         class="uppercase text-[28px] text-[#00DC82] mb-4 font-bold tracking-wider"
@@ -67,7 +67,10 @@ console.log('Running Root.satori og-image component')
     </div>
 
     <!-- Bottom domain bar (matches your Narrow mobile layout) -->
-    <div class="w-full border-t-4 border-[#00DC82] bg-[#041028]/90 py-5 flex items-center justify-center relative z-10">
+    <div
+      style="border-top: 4px solid #00DC82;"
+      class="w-full bg-[#041028]/90 py-5 flex items-center justify-center relative"
+    >
       <p class="uppercase text-[26px] font-semibold tracking-[0.25em] text-[#00DC82]">
         CHURCH-POSTIL.VERCEL.APP
       </p>

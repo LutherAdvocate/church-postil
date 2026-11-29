@@ -98,7 +98,7 @@ const cta = computed(() => {
     </div>
 
     <!-- HARMONIZED TYPOGRAPHY (larger + centered for Messenger thumbnail & wide card) -->
-    <div class="px-16 relative z-10 flex flex-col items-center text-center">
+    <div class="px-16 relative flex flex-col items-center text-center">
       <p class="uppercase text-[36px] text-[#00DC82] mb-4 font-bold">
         {{ h }}
       </p>
@@ -107,7 +107,10 @@ const cta = computed(() => {
         {{ t }}
       </h1>
 
-      <div class="border-l-4 border-[#00DC82] pl-6 py-2">
+      <div
+        style="border-left: 4px solid #00DC82;"
+        class="pl-6 py-2"
+      >
         <p class="text-[42px] font-semibold text-[#00DC82]">
           {{ cta }}
         </p>

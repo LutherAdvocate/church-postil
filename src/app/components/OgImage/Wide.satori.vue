@@ -129,14 +129,14 @@ const d = computed(() => {
 
     </div>
     <!--  QR CODE IMAGE -->
-    <div class="absolute left-12 bottom-12 z-10">
+    <div class="absolute left-12 bottom-12">
       <!-- https://www.qrcode-monkey.com/ Foreground Color: #020420 -->
       <!--
       Third svg file
       -->
     </div>
 
-    <div class="pl-[100px] relative z-10">
+    <div class="pl-[100px] relative">
       <p
         class="uppercase text-[24px] text-[#00DC82] mb-2 font-semibold"
       >
