@@ -107,22 +107,17 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    // '/': { prerender: true }, // Good for SEO/Speed on the home page
-    // '/en/**': { prerender: true },
-    // '/da/**': { prerender: true },
-/*
-    '/__og-image__/image/**': {
-      ogImage: { renderer: 'satori' } // not 'browser
+    '/api/db/**': {
+      cache: false,
+      cors: true
     },
-*/
     '/api/**': {
       cache: {
         maxAge: 3600,
-        // Ensure the cache varies based on the query string
         varies: ['query']
-      }, // 12 hours = 43200
+      },
       cors: true
-    } // Optional: helps if you ever fetch from other domains
+    }
   },
   sourcemap: {
     server: false,

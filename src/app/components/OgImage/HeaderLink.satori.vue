@@ -158,7 +158,7 @@ const displayDescription = computed(() => hierarchy.value?.description || props.
     </div>
 
     <!-- Centered content safe for both Messenger square thumbnail and 1200x630 wide banner -->
-    <div class="px-16 relative z-10 flex flex-col items-center text-center">
+    <div class="px-16 relative flex flex-col items-center text-center">
       <!-- h2 (Sermon / Sunday) -->
       <p class="uppercase text-[30px] text-[#00DC82] mb-4 font-bold max-w-[950px] line-clamp-2">
         {{ displayHeadline }}

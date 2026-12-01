@@ -76,7 +76,9 @@ export const useSlugInitializer = () => {
         return null
       }
       try {
-        const decompressed = LZString.decompressFromEncodedURIComponent(s)
+        const resolvedZip = useState<string | null>(`slug-zip-${s}`)
+        const zipToDecompress = resolvedZip.value || s
+        const decompressed = LZString.decompressFromEncodedURIComponent(zipToDecompress)
         const { d } = JSON.parse(decompressed)
         const quoteSnippet = d.substring(0, 40)
 

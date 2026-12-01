@@ -65,11 +65,29 @@ const { data: surround } = await useAsyncData(`${route.path}-surround`, () => {
 
 let sData = null as any
 
-// We ONLY handle 's' here because it's for the normal page load
-if (route.query.s) {
-  try { // unzip only the s-query (z-query i handled in og-image modules)
-    sData = JSON.parse(LZString.decompressFromEncodedURIComponent(route.query.s as string))
-  } catch (e) { console.error('Unzip of s-query failed', e) }
+// UPDATED TO REPLACE TOROS SHORT URL WITH LAYOUT, HEIGHT AND WIDTH (THAT WAS REMOVED FROM ADDNOTETOMDPAGE COMPONENT)
+const sParam = route.query.s as string | undefined
+const resolvedZip = useState<string | null>(`slug-zip-${route.query.s}`, () => null)
+// let ogWidth = 1200
+// let ogHeight = 630
+
+if (sParam) {
+  if (sParam.length === 6) {
+    const { data } = await useFetch<{ zip: string | null; w?: number; h?: number }>('/api/db/slug', {
+      query: { id: sParam }
+    })
+    resolvedZip.value = data.value?.zip || null
+    // if (data.value?.w) ogWidth = data.value.w
+    // if (data.value?.h) ogHeight = data.value.h
+  } else {
+    resolvedZip.value = sParam
+  }
+
+  if (resolvedZip.value) {
+    try {
+      sData = JSON.parse(LZString.decompressFromEncodedURIComponent(resolvedZip.value))
+    } catch (e) { console.error('Unzip of s-query failed', e) }
+  }
 }
 
 const headline = computed(() => findPageHeadline(navigation?.value, page.value?.path)) as any

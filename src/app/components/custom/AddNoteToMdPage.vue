@@ -522,10 +522,40 @@ SHARE LOGIC FOR LINKS AND IMAGES (in imageEditor)
 const { copy, copied } = useClipboard()
 const toast = useToast()
 
+// REPLACING TITLE (ON ENGLISH PAGES) WITH THE CLOSEST HEADER OF THE QUOTE
+const getClosestHeadingAboveQuote = (quoteText: string): string => {
+  // 1. Find the element containing the quote (from current selection or matching paragraph)
+  let targetEl: Element | null = window.getSelection()?.anchorNode?.parentElement || null
+
+  if (!targetEl) {
+    const cleanSnippet = quoteText.replace(/[«»]/g, '').trim().slice(0, 40)
+    const paragraphs = Array.from(document.querySelectorAll('.scripture-content p, main p, article p'))
+    targetEl = paragraphs.find((p) => p.textContent?.includes(cleanSnippet)) || null
+  }
+
+  if (!targetEl) return ''
+
+  // 2. Collect all headings in document order and find the last one that appears BEFORE targetEl
+  const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6'))
+  let closestHeading = ''
+
+  for (const h of headings) {
+    // Node.DOCUMENT_POSITION_FOLLOWING (4) means targetEl comes AFTER h in the DOM
+    if (h.compareDocumentPosition(targetEl) & Node.DOCUMENT_POSITION_FOLLOWING) {
+      closestHeading = (h.querySelector('span[id]')?.textContent || h.textContent || '').trim()
+    } else {
+      break
+    }
+  }
+
+  return closestHeading
+}
+
 const sharePageLinkWithQuote = async (note) => {
+  const closestHeading = getClosestHeadingAboveQuote(note.text)
   const dataToZip = {
     h: (ctx.path.startsWith("/en") ? ctx.title : props.headline).slice(0, 29),
-    t: ctx.path.startsWith("/en") ? props.urlAsText : ctx.title,
+    t: ctx.path.startsWith("/en") ? closestHeading : ctx.title, // props.urlAsText for /en pages was replaced with closestHeading
     d: note.text.replace(/[«»]/g, '').trim()
   }
 
@@ -537,25 +567,47 @@ const sharePageLinkWithQuote = async (note) => {
 
 
   // 2. Zip it for a "Lean" Social Media URL
-  const s = LZString.compressToEncodedURIComponent(JSON.stringify(dataToZip))
+  const zip = LZString.compressToEncodedURIComponent(JSON.stringify(dataToZip))
+  console.log('zip value:', zip)
 
-  // 3. Build the Image URL
+  // 3. Saving zip and a 6-char nanoid/slug in Turso DB
+  let nanoid = ''
+  try {
+    const res = await $fetch<{ nanoid: string }>('/api/db/slug', {
+      method: 'POST',
+      body: { zip }
+    })
+    nanoid = res.nanoid
+  } catch (err: any) {
+    console.error('DB Save failed:', err)
+    toast.add({
+      title: `Error ${err?.statusCode || ''}`,
+      description: err?.data?.statusMessage || err?.message || 'Failed to reach /api/db/slug',
+      color: 'error'
+    })
+    return
+  }
+  // Returning the 6-char nanoid/slug and inserting it in the quoteUrl
+
+  // 4. Build the Image URL
   // We match your width/height logic from openPreview
-  const isMobile = imageData.value.layout === 'Narrow'
-  const wx = 1200 // isMobile ? 720 : 1200
-  const hy = 630 // isMobile ? 1280 : 630
+  // const isMobile = imageData.value.layout === 'Narrow'
+  // const wx = 1200 // isMobile ? 720 : 1200
+  // const hy = 630 // isMobile ? 1280 : 630
 
   imageData.value.layout = 'QuoteLink'
 
-  // Old pageUrl:   const pageUrl = `${window.location.origin}${route.path}?s=${s}&component=${imageData.value.layout}&width=${wx}&height=${hy}`
-  const pageUrl = `${window.location.origin}${route.path}?s=${s}&c=${imageData.value.layout}&w=${wx}&h=${hy}`
+  // pageUrl:   const quoteUrl = `${window.location.origin}${route.path}?s=${s}&component=${imageData.value.layout}&width=${wx}&height=${hy}`
+  // const quoteUrl = `${window.location.origin}${route.path}?s=${nanoid}&c=${imageData.value.layout}&w=${wx}&h=${hy}`
+  const quoteUrl = `${window.location.origin}${route.path}?s=${nanoid}`
+
 
   const msgTemplate = `Check out this Luther Quote:
 
   «${dataToZip.d}»
 
   Source:
-  ${pageUrl}`
+  ${quoteUrl}`
 
   const source = 'Source:'
   const text = msgTemplate.split(source)[0] + source
@@ -566,7 +618,7 @@ const sharePageLinkWithQuote = async (note) => {
       await navigator.share({
         title: 'Luther wrote:',
         text: text, // `${text}`, // « » // text property do not exist on pc
-        url: pageUrl // This link contains the compressed data
+        url: quoteUrl // This link contains the compressed data
       })
     } catch (err) {
       console.log('Share cancelled or failed', err)
@@ -581,6 +633,7 @@ const sharePageLinkWithQuote = async (note) => {
     })
   }
 }
+
 imageData.value.content.h = ctx.path.startsWith("/en") ? ctx.title : props.headline
 imageData.value.content.t = ctx.path.startsWith("/en") ? props.urlAsText : ctx.title // The "Parents" go here - if shared header c.f. /component/content/ProseHeaderBase.vue
 
