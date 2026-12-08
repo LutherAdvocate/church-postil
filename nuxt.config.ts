@@ -199,11 +199,18 @@ export default defineNuxtConfig({
     }
   },
   icon: {
+    // 1. Scan your codebase and bundle detected icons directly into the client JS
+    clientBundle: {
+      scan: true,
+      // Optional: explicitly list any dynamically constructed icons (e.g. from variables/props)
+      // icons: ['lucide:book', 'mdi:church'],
+      // Optional: increase limit if you use a lot of icons (default is 256 KB)
+      sizeLimitKb: 512,
+    },
+    // 2. Keep local server bundle for SSR hydration and fallback
+    serverBundle: 'local',
     fallbackToApi: false, // Prevents it from shouting if it can't find an icon online
-    serverBundle: 'local'
-    // provider: 'iconify', serverBundle: false // Online Loading of icons
   },
-
   typescript: {
     shim: false,
     strict: false,

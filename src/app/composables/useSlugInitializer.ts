@@ -31,9 +31,9 @@ export const useSlugInitializer = () => {
 
     // --- PAYLOAD TYPE 1: UNZIPPING (?z=...) ---
     if (route.query.z) {
-      // const zipped = route.query.v as string
+      // const zipped = route.query.z as string
       console.log('unzipping')
-      const unzipped = JSON.parse(LZString.decompressFromEncodedURIComponent(route.query.v as string))
+      const unzipped = JSON.parse(LZString.decompressFromEncodedURIComponent(route.query.z as string))
       // const unzipped = LZString.decompressFromEncodedURIComponent(zipped)
       console.log('Welcome back! You were sent here to see:', unzipped.d)
       return
@@ -157,7 +157,7 @@ export const useSlugInitializer = () => {
       scrollToNoteFromHash()
     } else if (route.hash.length > 5 // NORMAL HASH
       && !(route.hash.startsWith('#note-') || fullUrl.includes('#:~:text='))) {
-      // 1. Process your custom hash filtering rules
+        // 1. Process your custom hash filtering rules
       setTimeout(() => {
         console.log('if2 hash is normal. useSlugInitializer')
         const routerHash = route.hash.slice(1)

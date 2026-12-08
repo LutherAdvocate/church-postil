@@ -132,124 +132,22 @@ defineOgImage(layout, {
 )
 
 /**
- * TOC MENU FROM HERE DOWN TO THE HASH COMPOSABLE HANDLER
+ * TOC MENU CODE SNIPPET FOR HANDLING THIS IN A CUSTOM COMPOSABLE
  */
 
-// 4. Wrap the logic in a safe Computed block
-const links = computed(() => {
-  // If page is null (because it's an API route or 404),
-  // return an empty array immediately. No 'return' outside this function!
-  if (!page.value) return []
+const { links, isTocOpen, clickOnContentToc, handleUpdate } = useTocMenu(page)
 
-  const toc = (page.value as any)?.body?.toc
-  const result: any[] = []
-
-  // Now we safely use page.value because we checked it above
-  if (toc?.bottom?.edit) {
-    result.push({
-      icon: 'i-lucide:external-link',
-      label: 'Edit this page',
-      to: `${toc.bottom.edit}/${page.value.stem}.${page.value.extension}`,
-      target: '_blank'
-    })
-  }
-
-  return result
-})
-
-/* -------- SAVING NAV MENU REF ---------- */
-// Only used as ref to recognize click outside toc menu
-const tocMenuRef = ref<HTMLElement | null>(null) // found after 1.click
-
-// Saving nav menu reference when toc is opened first time
-
-clickOnContentToc.count = 0
-function clickOnContentToc(event) {
-  clickOnContentToc.count++
-  if (clickOnContentToc.count === 1) {
-    tocMenuRef.value = event.target
-  } else if (event.target.matches('span[data-slot="linkText"]')
-    || event.target.matches('a[data-slot="link"]')) {
-    // console.log('isTocOpen,value = false after click on link/linkText!')
-    isTocOpen.value = false
-  }
-}
-
-watch(tocMenuRef, (newValue, oldValue) => {
-  if (oldValue === null) // Happening only once
-    tocMenuRef.value = newValue?.closest('nav[data-state]') as HTMLElement
-})
-
-/* FINISH SAVING TOC NAV MENU REF */
-
-// Close the toc menu on click outside the toc menu
-onMounted(() => {
-  document.addEventListener('click', function (event) {
-    if (isTocOpen.value && tocMenuRef.value !== null) {
-      const containsElement = event.composedPath().includes(tocMenuRef.value)
-      if (!containsElement) {
-        // console.log('isTocOpen,value = false after click outside the toc menu.')
-        isTocOpen.value = false
-      }
-    }
-  })
-})
-
-/* COLLAPSIBLE HANDLER FOR CLICK ETC. ON CONTENT TOC */
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const { $tocHashArr, $collapsibleToc, $formatUrl2Text /* , $activateNoteMenu */ } = useNuxtApp() as any
-
-const isTocOpen = ref(false) // Initial state (e.g., closed)
-
-const handleUpdate = (isOpen: boolean) => {
-  isTocOpen.value = !isOpen ? false : true
-  if (isOpen) {
-    // if menu have already been open open it again in the same place
-    $collapsibleToc([...hashArrayRef.value]) // collapsibleToc()
-  }
-}
-
+// Keep these in slug.vue if used by your note/highlight template:
 const pageContainer = ref(null)
 const noteRef = ref<any>(null)
-const lastActionTime = useLastActionTime() as any // For the "Double-fire" shield
+const lastActionTime = useLastActionTime() as any
 
 const handleContextMenu = (e: Event) => {
   const now = Date.now()
-  // If a highlight was created in the last 1 second, prevent the menu
   if (now - lastActionTime < 1000) {
     e.preventDefault()
   }
 }
-
-/**
- * TOC MENU WATCHER
- * Not included in the comosable useSlugInitializer (below)
- * This wathcer is using the nuxt plugin tocmenuaccordions.ts
- * GET THE PAGE ID FROM THE PAGE PATH AND SAVE IT ETC.
- */
-const pageId = usePageId()
-const { getIdByPath } = useOppositeLanguage()
-pageId.value = getIdByPath(route.fullPath) as string
-const hashArrayRef = ref([])
-
-// Watch for changes in the URL hash (e.g., #second-sunday... etc.)
-watch(() => route.hash, (newHash /* , oldHash */) => {
-  if (newHash) {
-    // console.log('newHasth: ', newHash)
-    // console.log('fullPath: ', route.fullPath)
-    const pattern = /-\d+-\d+$/
-    if (pattern.test(newHash) && newHash.length > 25) {
-      // the hash is probably h2 or ## Sermon Header Title Ending with Bible verse
-      const headerId = getIdByPath(route.fullPath)
-      if (headerId?.length === 4) {
-        pageId.value = headerId
-      }
-    }
-    // tocHashArr is required to open the collapsed toc menu where it was last open
-    hashArrayRef.value = $tocHashArr(newHash)
-  }
-})
 
 /**
  * Handle scroll to note links, hashtags etc.

@@ -10,9 +10,17 @@ const uiLocale = computed(() => locales[locale.value as keyof typeof locales])
 const { seo } = useAppConfig()
 
 const { data: navigation } = await useAsyncData('navigation', () => queryCollectionNavigation('docs'))
-const { data: files } = useLazyAsyncData('search', () => queryCollectionSearchSections('docs'), {
-  server: false
+const { data: files, execute, status } = useLazyAsyncData('search', () => queryCollectionSearchSections('docs'), {
+  server: false,
+  immediate: false, // Prevents downloading on landing page load
 })
+
+const { open } = useContentSearch()
+watch(open, (isOpen) => {
+  if (isOpen && status.value === 'idle') {
+    execute()
+  }
+}) // https://share.google/aimode/gsfMeha3qRB5lLfS9
 
 useSeoMeta({
   titleTemplate: `%s - ${seo?.siteName}`,

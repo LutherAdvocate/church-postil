@@ -4,7 +4,7 @@
 export const useOgRouteState = (pageBody?: any) => {
   const { seo } = useAppConfig()
   const route = useRoute()
-  const router = useRouter()
+  // const router = useRouter()
   const site = useSiteConfig()
 
   // Add ?v=1 on /en pages OR any page not starting with /da (e.g. root '/') when no other query params exist
@@ -16,10 +16,14 @@ export const useOgRouteState = (pageBody?: any) => {
       ? `${site.url}${route.path}?v=${seo.OG_VERSION}` // ${seo.OG_VERSION}
       : `${site.url}${route.fullPath}`
 
+  /* // Setting v in /middleware/og-version.global.ts
   // Updating browsers URL to include OG_VERSION of og-image
   if (import.meta.client && Object.keys(route.query).length === 0) {
-    router.replace({ query: { v: String(seo.OG_VERSION) } })
-  }
+    router.replace({ 
+      query: { v: String(seo.OG_VERSION) },
+      hash: route.hash
+    })
+  } */
 
   const { imageData } = useImageState()
 

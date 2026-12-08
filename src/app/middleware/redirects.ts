@@ -1,18 +1,20 @@
+// src/app/middleware/redirects.ts
 export default defineNuxtRouteMiddleware((to) => {
-  if (to.path === '/da/advent')
-    return navigateTo('/da/advent-postil', { redirectCode: 302 })
-  if (to.path === '/da/christmas')
-    return navigateTo('/da/christmas-postil', { redirectCode: 302 })
-  if (to.path === '/da/lent')
-    return navigateTo('/da/lent-postil', { redirectCode: 302 })
-  if (to.path === '/da/easter')
-    return navigateTo('/da/easter-postil', { redirectCode: 302 })
-  if (to.path === '/da/trinity1')
-    return navigateTo('/da/trinity1-postil', { redirectCode: 302 })
-  if (to.path === '/da/trinity2')
-    return navigateTo('/da/trinity2-postil', { redirectCode: 302 })
-  /* If the user hits the absolute root "/"
-  if (to.path === '/')
-    return navigateTo('/en', { redirectCode: 302 })
-  */
+  const redirectMap: Record<string, string> = {
+    '/da/advent': '/da/advent-postil',
+    '/da/christmas': '/da/christmas-postil',
+    '/da/lent': '/da/lent-postil',
+    '/da/easter': '/da/easter-postil',
+    '/da/trinity1': '/da/trinity1-postil',
+    '/da/trinity2': '/da/trinity2-postil'
+    // '/': '/en', // If the user hits the absolute root "/"
+  }
+
+  const target = redirectMap[to.path]
+  if (target) {
+    return navigateTo(
+      { path: target, query: to.query, hash: to.hash },
+      { redirectCode: 301 }
+    )
+  }
 })
