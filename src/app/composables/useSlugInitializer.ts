@@ -153,13 +153,13 @@ export const useSlugInitializer = () => {
     const sectionId = route.query.s as string
 
     if (route.hash.startsWith('#note-')) { // NOTE HASH
-      console.log('if1, hash startsWith "note-')
+      console.log('if1: hash startsWith "note-')
       scrollToNoteFromHash()
     } else if (route.hash.length > 5 // NORMAL HASH
       && !(route.hash.startsWith('#note-') || fullUrl.includes('#:~:text='))) {
         // 1. Process your custom hash filtering rules
       setTimeout(() => {
-        console.log('if2 hash is normal. useSlugInitializer')
+        console.log('if2: hash is normal. useSlugInitializer')
         const routerHash = route.hash.slice(1)
         const hashEl = document.getElementById(routerHash)
         hashEl?.scrollIntoView({ behavior: 'smooth' })
@@ -170,7 +170,7 @@ export const useSlugInitializer = () => {
       && !(route.query.s || sectionId)
       && !(route.query.h)) {
       // Before this code the page opened in the bottom view
-      console.log('if3 no hash or query')
+      console.log('if3: no hash or query')
       window.scrollTo({
         top: 0,
         left: 0,
@@ -200,7 +200,7 @@ export const useSlugInitializer = () => {
         }, 400) // 400ms gives Nuxt Content plenty of time to finish the layout
       }
     } else if (fullUrl.includes('#:~:text=')) {
-      console.log('if6 text search hash')
+      console.log('if6: text search hash')
       const textFragment = fullUrl.split('#')[1] // Gets :~:text=...
 
       // 2. Put it back into the address bar so it stays there

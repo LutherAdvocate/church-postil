@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import * as locales from '@nuxt/ui/locale'
 import type { AccordionItem, TabsItem } from '@nuxt/ui'
 import { findPageChildren } from '@nuxt/content/utils'
+import type { ContentNavigationItem } from '@nuxt/content'
 
 const route = useRoute()
 const router = useRouter()
@@ -89,11 +90,18 @@ watch(activeTab, (newTabValue: string, oldTabValue) => {
   }
 })
 
-const { data: nav_en } = await useAsyncData('filtered-nav1', () => {
-  return queryCollectionNavigation('docs').where('path', 'LIKE', '/en/%')
+const navigation = inject<Ref<ContentNavigationItem[] | undefined>>('navigation')
+
+const nav_en = computed(() => {
+  const items = navigation?.value ?? []
+  const enRoot = items.find(item => item.path === '/en')
+  return enRoot ? [enRoot] : items.filter(item => item.path.startsWith('/en/'))
 })
-const { data: nav_da } = await useAsyncData('filtered-nav2', () => {
-  return queryCollectionNavigation('docs').where('path', 'LIKE', '/da/%')
+
+const nav_da = computed(() => {
+  const items = navigation?.value ?? []
+  const daRoot = items.find(item => item.path === '/da')
+  return daRoot ? [daRoot] : items.filter(item => item.path.startsWith('/da/'))
 })
 
 // Filtering away the parent, /en or /da

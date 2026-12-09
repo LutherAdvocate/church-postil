@@ -22,10 +22,10 @@ OUTPUT: Returns a structured list with:
   cache: '1h',
   handler: async () => {
     const event = useEvent()
-    const siteUrl = import.meta.dev ? 'http://localhost:3000' : getRequestURL(event).origin
+    const siteUrl = process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : getRequestURL(event).origin // import.meta.dev
 
     try {
-      const pages = await queryCollection(event, 'docs')
+      const pages = await queryCollection(event, 'docs' )
         .select('title', 'path', 'description')
         .all()
 

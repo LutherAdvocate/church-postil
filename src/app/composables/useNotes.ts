@@ -1,10 +1,27 @@
-// composables/useNotes.ts
+// src/app/composables/useNotes.ts
 import { useLocalStorage } from '@vueuse/core'
 
-export const useNotes = () => {
-  // We use the same key so it syncs with your existing data
+export interface ChurchNote {
+  id: number
+  path: string
+  title?: string
+  text: string
+  top?: number
+  left?: number
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const allNotes = useLocalStorage<any[]>('global-church-notes', [])
+  width?: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  height?: any
+  zIndex?: number
+  isPinned?: boolean
+  isOpen?: boolean
+  isHighlight?: boolean
+  // createdAt: string
+  //updatedAt: string
+}
+
+export const useNotes = () => {
+  const allNotes = useLocalStorage<ChurchNote[]>('global-church-notes', [])
 
   return {
     allNotes

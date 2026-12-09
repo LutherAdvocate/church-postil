@@ -591,6 +591,8 @@ const openHeaderMenu = () => {
   $keyboardClickM()
   cpOpen.value = false
 }
+
+const isNoteActionsOpen = ref(false)
 </script>
 
 <template>
@@ -771,9 +773,31 @@ const openHeaderMenu = () => {
                         <!--
                         https://gemini.google.com/share/5719bd6e91d8
                         https://gemini.google.com/share/5df860e7dd9a
-                        -->
+                          -->
+                        <!-- Blurred overlay covering the CommandPalette when Note Actions is open -->
+                        <Transition
+                          enter-active-class="transition duration-150 ease-out"
+                          enter-from-class="opacity-0"
+                          enter-to-class="opacity-100"
+                          leave-active-class="transition duration-100 ease-in"
+                          leave-from-class="opacity-100"
+                          leave-to-class="opacity-0"
+                        >
+                          <div
+                            v-if="isNoteActionsOpen"
+                            class="fixed inset-0 z-40 bg-black/45 backdrop-blur-xs"
+                            @click="isNoteActionsOpen = false"
+                          />
+                        </Transition>
+
                         <div class="sticky bottom-0 flex items-center justify-between gap-2 w-full">
-                          <UDropdownMenu :items="noteActions">
+                          <UDropdownMenu
+                            v-model:open="isNoteActionsOpen"
+                            :items="noteActions"
+                            :ui="{
+                              content: 'z-50 bg-elevated ring-2 ring-primary/40 shadow-2xl'
+                            }"
+                          >
                             <UButton
                               icon="i-lucide:ellipsis-vertical"
                               label="Note Actions"
