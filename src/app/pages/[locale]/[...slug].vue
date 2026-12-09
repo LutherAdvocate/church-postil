@@ -17,13 +17,12 @@ definePageMeta({
 
 const route = useRoute()
 
+// Replace lines 18–25 in src/app/pages/[locale]/[...slug].vue:
 const { data: page } = await useAsyncData(
-  `${route.path}`,
-  () =>
-    queryCollection('docs')
-      // .where('path', '=', path)
-      .path(route.path)
-      .first()
+  `page-${route.path.replace(/\/$/, '')}`,
+  () => $fetch<any>('/api/page', {
+    query: { path: route.path.replace(/\/$/, '') }
+  })
 )
 
 const { imageData, headlineT } = useImageState()
