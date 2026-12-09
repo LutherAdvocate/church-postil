@@ -56,10 +56,30 @@ if (!page.value) {
   })
 }
 
-const { data: surround } = await useAsyncData(`${route.path}-surround`, () => {
-  return queryCollectionItemSurroundings('docs', `${route.path}`, {
-    fields: ['description']
-  })
+// REMOVED THIS:
+// const { data: surround } = await useAsyncData(`${routePath.value}-surround`, () => {
+//   return queryCollectionItemSurroundings('docs', routePath.value, {
+//     fields: ['description']
+//   })
+// })
+
+// REPLACED WITH THIS (computes prev/next from the already-loaded `navigation` tree):
+const surround = computed(() => {
+  const flatten = (items: ContentNavigationItem[] = []): ContentNavigationItem[] =>
+    items.flatMap(item => [
+      ...(item.path && !item.children?.length ? [item] : []),
+      ...(item.children ? flatten(item.children) : [])
+    ])
+
+  const flat = flatten(navigation?.value)
+  const currentPath = route.path.replace(/\/$/, '')
+  const idx = flat.findIndex(item => item.path?.replace(/\/$/, '') === currentPath)
+  if (idx === -1) return []
+
+  return [flat[idx - 1], flat[idx + 1]]
+  if (idx === -1) return []
+
+  return [flat[idx - 1], flat[idx + 1]]
 })
 
 let sData = null as any
