@@ -11,6 +11,12 @@ const props = defineProps<{
 const route = useRoute()
 const { imageData, openEditor } = useImageState()
 
+onMounted(() => {
+  if (imageData.value.layout !== 'Narrow' && imageData.value.layout !== 'Wide') {
+    imageData.value.layout = 'Wide'
+  }
+})
+
 // v4 Accordion Items
 const editorItems = [
   {
@@ -39,22 +45,24 @@ const toast = useToast()
 // const { $syncToOG, $ogImageData } = useNuxtApp()
 
 const openPreview = async () => {
-  // Encode the text so the URL doesn't break
-  const h = encodeURIComponent(imageData.value.content.h) // headline
-  const t = encodeURIComponent(imageData.value.content.t)
-  const d = encodeURIComponent(imageData.value.content.d)
+  const dataToZip = {
+    h: imageData.value.content.h,
+    t: imageData.value.content.t,
+    d: imageData.value.content.d
+  }
+
+  const z = LZString.compressToEncodedURIComponent(JSON.stringify(dataToZip))
 
   const isMobile = imageData.value.layout === 'Narrow'
   const wx = isMobile ? 720 : 1200
   const hy = isMobile ? 1280 : 630
 
-  // Very old const url = `/__og-image__/image${route.path}/og.png?h=${h}&t=${t}&d=${d}&component=${imageData.value.layout}&width=${wx}&height=${hy}`
+  // url = `/__og-image__/image${route.path}/og.png?h=${h}&t=${t}&d=${d}&component=${imageData.value.layout}&width=${wx}&height=${hy}` // Very old url const
+  // const url = `/_og/d/c_${imageData.value.layout},headline_${h},title_${t},description_${d},w_${wx},h_${hy}.png` // Old unsigned line
 
-  // Old unsigned line:
-  const url = `/_og/d/c_${imageData.value.layout},headline_${h},title_${t},description_${d},w_${wx},h_${hy}.png`
+  const url = `/_og/d/c_${imageData.value.layout},zip_${z},w_${wx},h_${hy}.png`
 
-  /* 
-  // IF og-image module +v7
+  /* // IF og-image module +v7 (then this have to be added)
   // v7 ONLY signed line via /api/og-sign:
   const { url } = await $fetch('/api/og-sign', {
     method: 'POST',
@@ -75,7 +83,7 @@ const openPreview = async () => {
   window.open(url, '_blank')
 }
 
-const getSourceUrl = () => {
+const getClosestHeaderHashId = () => {
   // 1. Normalize for a fair comparison
   const normalize = (text: string) => {
     return text.replace(/[«»"']/g, '').replace(/\s+/g, ' ').trim().toLowerCase()
@@ -127,7 +135,7 @@ const getSourceUrl = () => {
 } // https://gemini.google.com/share/9aabcd75c390
 
 const downLoadUrlImage = async (imageUrl) => {
-    const response = await fetch(imageUrl)
+  const response = await fetch(imageUrl)
   const blob = await response.blob()
   const blobUrl = URL.createObjectURL(blob)
 
@@ -155,22 +163,26 @@ const createPostWithImageAndUrl = async () => {
 
   // 2. Zip it for a "Lean" Social Media URL
   const z = LZString.compressToEncodedURIComponent(JSON.stringify(dataToZip))
+  // Passing the compressed data as a query parameter 'z' to the image URL for reconstruction on the server side
 
   // 3. Build the Image URL
-  // We match your width/height logic from openPreview
+  // We match the width/height logic from openPreview
   const isMobile = imageData.value.layout === 'Narrow'
   const wx = isMobile ? 720 : 1200
   const hy = isMobile ? 1280 : 630
 
+  console.log('What is the layout? ', imageData.value.layout)
   // const imageUrl = `${window.location.origin}/__og-image__/image${route.path}/og.png?z=${z}&component=${imageData.value.layout}&width=${wx}&height=${hy}`
 
   // RENOVATION: Convert to the modern comma-separated path format, passing 'z' as a path parameter
-  const imageUrl = `${window.location.origin}/_og/d/c_${imageData.value.layout},zip_${z},w_${wx},h_${hy}.png`
+  const downloadLayout = imageData.value.layout === 'Narrow' ? 'Narrow' : 'Wide'
+  const imageUrl = `${window.location.origin}/_og/d/c_${downloadLayout},zip_${z},w_${wx},h_${hy}.png`
 
-  // 2. Get the Anchor Link (The "Real" Link for the Reader)
+  // 4. Get the Anchor Link (The "Real" Link for the Reader)
   // const sectionId = getNearestSectionId(currentElement)
   // const anchorUrl = `${window.location.origin}${route.path}${sectionId}`
 
+  // 4. Get the header hash id (not the title) for the closest header to the quote
   const headlineHasUrl = computed(() =>
     (imageData.value.content.h || '').includes(window.location.host) // (imageData.value.content.h || '').toLowerCase().includes('church-postil.vercel.app')
   )
@@ -181,9 +193,38 @@ const createPostWithImageAndUrl = async () => {
     return `${isHttp}://${cleanHostAndPath}`
   }
 
-  const sourceUrl = headlineHasUrl.value ? getHeadline() : getSourceUrl()
+  const rawSourceUrl = headlineHasUrl.value ? getHeadline() : getClosestHeaderHashId()
+  // End of Get the header hash id...
+  // Converting it the the header click query parameter format for the sourceUrl
+  const sourceUrl = rawSourceUrl.replace(/\?v=[^#&]*/, '').replace(/#h(\d+)$/, '?h=$1')
 
-  // 4. Send to Clipboard / Web Share
+
+  /* // START Creating nanoid query parameter i based on the compressed data for a unique reference in the database
+  let nanoid = ''
+  try {
+    const res = await $fetch<{ nanoid: string }>('/api/db/slug', {
+      method: 'POST',
+      body: { zip: z }
+    })
+    nanoid = res.nanoid
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (err: any) {
+    console.error('DB Save failed:', err)
+    toast.add({
+      title: `Error ${err?.statusCode || ''}`,
+      description: err?.data?.statusMessage || err?.message || 'Failed to reach /api/db/slug',
+      color: 'error'
+    })
+    return
+  }
+
+  imageData.value.layout = 'QuoteLink'
+
+  const sourceUrl = `${window.location.origin}${route.path}?i=${nanoid}`
+  */
+  // END Creating nanoid query parameter i based on the compressed data for a unique reference in the database
+
+  // 5. Send to Clipboard / Web Share
   // const fullMessage = `Check out this Luther Quote:\n\n"${dataToZip.d}"\n\nView Image: ${imageUrl}`
 
   const msgTemplate = `
@@ -199,7 +240,7 @@ ${sourceUrl}
   const text = msgTemplate.split(source)[0] + source
   copy(msgTemplate) // make the text available if navigator.share fails
 
-  // 4. Send to Clipboard / Web Share
+  // 5. Send to Clipboard / Web Share
   if (isMobile && navigator.share) {
     try {
       await navigator.share({
@@ -282,7 +323,9 @@ const downloadImage = async () => {
   const hy = isMobile ? 1280 : 630
   // Old syntax - const imageUrl = `${window.location.origin}/__og-image__/image${route.path}/og.png?z=${z}&component=${imageData.value.layout}&width=${wx}&height=${hy}`
   // RENOVATION: Convert to the modern comma-separated path format, passing 'z' as a path parameter
-  const imageUrl = `${window.location.origin}/_og/d/c_${imageData.value.layout},zip_${z},w_${wx},h_${hy}.png`
+
+  const downloadLayout = imageData.value.layout === 'Narrow' ? 'Narrow' : 'Wide'
+  const imageUrl = `${window.location.origin}/_og/d/c_${downloadLayout},zip_${z},w_${wx},h_${hy}.png`
 
   // THE DOWNLOAD CODING
   downLoadUrlImage(imageUrl)
@@ -461,10 +504,10 @@ function onNoteSelect(item) {
                   <p class="text-[#00DC82] uppercase font-bold text-[15px] tracking-wide mb-2">
                     {{ imageData.content.h }}
                   </p>
-                  <h1 class="text-white text-xl font-black mb-4 leading-tight">
+                  <h1 class="text-white text-xl font-black mb-4 leading-tight whitespace-pre-line">
                     {{ imageData.content.t }}
                   </h1>
-                  <p class="text-slate-300 text-[22px] italic leading-relaxed border-l-4 border-[#00DC82]/30 pl-3">
+                  <p class="text-slate-300 text-[22px] italic leading-relaxed border-l-4 border-[#00DC82]/30 pl-3 whitespace-pre-line">
                     {{ imageData.content.d }}
                   </p>
                 </div>
@@ -480,13 +523,13 @@ function onNoteSelect(item) {
               >
                 <p
                   v-if="imageData.content.h"
-                  class="uppercase text-[10px] text-[#00DC82] mb-1 font-semibold"
+                  class="uppercase text-[10px] text-[#00DC82] mb-1 font-semibold whitespace-pre-line"
                 >
                   {{ imageData.content.h }}
                 </p>
 
                 <h1
-                  class="ml-2 text-[14px] mb-3 text-white font-medium"
+                  class="ml-2 text-[14px] mb-3 text-white font-medium whitespace-pre-line"
                 >
                   {{ imageData.content.t }}
                 </h1>
@@ -506,7 +549,7 @@ function onNoteSelect(item) {
 
                 <!-- No need for v-else below in the p-tag when skipping the s values above -->
                 <p
-                  class="text-[12px] text-[#E4E4E7] ml-6 border-l-2 border-[#00DC82] pl-3 leading-tight max-w-[80%] italic"
+                  class="text-[12px] text-[#E4E4E7] ml-6 border-l-2 border-[#00DC82] pl-3 leading-tight max-w-[80%] italic whitespace-pre-line"
                 >
                   {{ imageData.content.d }}
                 </p>

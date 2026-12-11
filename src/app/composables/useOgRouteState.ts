@@ -32,20 +32,22 @@ export const useOgRouteState = (pageBody?: any) => {
     imageData.value.layout = route.query.c
   } else if (route.query.h) {
     imageData.value.layout = 'HeaderLink'
-  } else if (route.query.s) {
+  } else if (route.query.s || route.query.i) {
     imageData.value.layout = 'QuoteLink'
   }
 
+  // 1. Determine layout from query params (local variable only — do not overwrite imageData.value.layout)
   type OgLayout = Parameters<typeof defineOgImage>[0]
-  const layout: OgLayout = (
-    imageData.value.layout === 'Wide'
-      ? 'Wide'
-      : imageData.value.layout === 'Narrow'
-        ? 'Narrow'
-        : imageData.value.layout === 'HeaderLink'
-          ? 'HeaderLink'
-          : 'QuoteLink'
-  ) as OgLayout
+  let layout: OgLayout = 'Root'
+
+  if (route.query.c === 'Wide' || route.query.c === 'Narrow' || route.query.c === 'QuoteLink') {
+    layout = route.query.c as OgLayout
+  } else if (route.query.h) {
+    layout = 'HeaderLink'
+  } else if (route.query.s || route.query.i) {
+    layout = 'QuoteLink'
+  }
+
 
   // 2. If ?h= is present, extract h2 / h3 / h4 from pageBody for BOTH useSeoMeta & defineOgImage
   let headerMeta: { headline: string; title: string; description: string } | null = null
@@ -145,7 +147,7 @@ export const useOgRouteState = (pageBody?: any) => {
       headerMeta = {
         headline: grandHeadline,
         title: parentTitle || clicked.text,
-        description: clicked.text,
+        description: parentTitle ? clicked.text : '',
       }
     }
   }

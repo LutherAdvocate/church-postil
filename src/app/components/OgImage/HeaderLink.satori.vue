@@ -3,9 +3,9 @@
 const route = useRoute()
 
 const props = defineProps<{
+  headline?: string
   title: string
   description?: string
-  headline?: string
 }>()
 
 // 1. Fetch the markdown page on the server (replace 'content' if your collection has a different name)

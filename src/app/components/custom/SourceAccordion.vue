@@ -40,7 +40,7 @@ const sourceObj = computed(() => {
         postilRef = '[7, 8, 10 & 11](https://archive.org/details/Wellesley_College_Library?tab=collection&query=precioussacredwr07luth+OR+precioussacredwr11luth+OR+precioussacredwr10luth+OR+precioussacredwr11luth&sort=publicdate){:target="_blank" title="Link to this four volumes on archive.org"}' // 8 & 11 = Epiphany
         volumeRef = '- Epistles (vol 7 & 8) & \n- Gospels (vol 10 & 11)' // 8 & 11 = Epiphany
         urlRef = 'https://archive.org/details/Wellesley_College_Library?tab=collection&query=precioussacredwr07luth+OR+precioussacredwr11luth+OR+precioussacredwr10luth+OR+precioussacredwr11luth&sort=publicdate'
-        differences = '- The original Christmas (& Advent) postil of 1521/22 was in 1544 part of the Winter Postil'
+        differences = '- The original Christmas (& Advent) postil of 1521/1522 was in 1544 part of the Winter Postil'
         break
       case 'Lent':
         postilRef = '[8 & 11](https://archive.org/details/Wellesley_College_Library?tab=collection&query=precioussacredwr08luth+OR+precioussacredwr11luth&sort=publicdate){:target="_blank" title="Link to this two volumes on archive.org"}'

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 const props = defineProps<{
+  headline?: string
   title?: string
   description?: string
-  headline?: string
 }>()
 console.log('Running Root.satori og-image component')
 </script>

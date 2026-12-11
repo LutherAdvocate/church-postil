@@ -5,9 +5,9 @@ import LZString from 'lz-string'
 const route = useRoute()
 
 const props = defineProps<{
+  headline?: string
   title: string
   description: string
-  headline?: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   zip?: any
 }>()
@@ -139,12 +139,13 @@ const d = computed(() => {
     <div class="pl-[100px] relative">
       <p
         class="uppercase text-[24px] text-[#00DC82] mb-2 font-semibold"
+        style="white-space: pre-wrap;"
       >
         {{ h }}
       </p>
       <h1
         class="ml-5 text-[32px] mb-6 text-white"
-
+        style="white-space: pre-wrap;"
       >
         <!-- text-[50px] font-bold mb-8 -->
         {{ t }}
@@ -152,6 +153,7 @@ const d = computed(() => {
 
       <p
         class="text-[32px] text-[#E4E4E7] ml-[80px] border-l-4 border-[#00DC82] pl-[12px] leading-tight max-w-[600px]"
+        style="white-space: pre-wrap;"
       >
         {{ d }}
       </p>

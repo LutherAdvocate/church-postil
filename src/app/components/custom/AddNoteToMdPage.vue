@@ -634,11 +634,10 @@ const sharePageLinkWithQuote = async (note) => {
   }
 }
 
-imageData.value.content.h = ctx.path.startsWith("/en") ? ctx.title : props.headline
-imageData.value.content.t = ctx.path.startsWith("/en") ? props.urlAsText : ctx.title // The "Parents" go here - if shared header c.f. /component/content/ProseHeaderBase.vue
-
 const openImageEditorWithNote = (note) => {
-  imageData.value.content.d = note.text || 'Note' // The "Clicked Header" goes here - if shared header
+  imageData.value.content.h = ctx.path.startsWith("/en") ? ctx.title : props.headline
+  imageData.value.content.t = ctx.path.startsWith("/en") ? props.urlAsText : ctx.title // The "Parents" go here - if shared header c.f. /component/content/ProseHeaderBase.vue
+  imageData.value.content.d = note.text || 'Note'
   openEditor({
     h: imageData.value.content.h,
     t: imageData.value.content.t,

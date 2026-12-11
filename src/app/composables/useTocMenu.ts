@@ -4,6 +4,7 @@ import type { Ref } from 'vue'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function useTocMenu(page: Ref<any>) {
   const route = useRoute()
+  
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { $tocHashArr, $collapsibleToc } = useNuxtApp() as any
 
@@ -109,13 +110,14 @@ export function useTocMenu(page: Ref<any>) {
   /* -------- TOC MENU HASH WATCHER ---------- */
   const pageId = usePageId()
   const { getIdByPath } = useOppositeLanguage()
-  pageId.value = getIdByPath(route.fullPath) as string
+  // Important! The following pageId is set here and used all over the app.
+  pageId.value = getIdByPath(route.path + route.hash) as string
 
   watch(() => route.hash, (newHash) => {
     if (newHash) {
       const pattern = /-\d+-\d+$/
       if (pattern.test(newHash) && newHash.length > 25) {
-        const headerId = getIdByPath(route.fullPath)
+        const headerId = getIdByPath(route.path + route.hash)
         if (headerId?.length === 4) {
           pageId.value = headerId
         }

@@ -56,8 +56,11 @@ export const useSlugInitializer = () => {
 
     // --- PAYLOAD TYPE 2.2: DECOMPRESS & HIGHLIGHT SEARCH (?s=...) ---
     const s = route.query.s as string
+    const i = route.query.i as string
+    const t = s ? s : i ? i : null
+    console.log('t is: ', t)
 
-    if (s) {
+    if (t) {
       function findTextRange(root: HTMLElement, searchText: string): Range | null {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
         let node: Node | null
@@ -76,8 +79,8 @@ export const useSlugInitializer = () => {
         return null
       }
       try {
-        const resolvedZip = useState<string | null>(`slug-zip-${s}`)
-        const zipToDecompress = resolvedZip.value || s
+        const resolvedZip = useState<string | null>(`slug-zip-${t}`)
+        const zipToDecompress = resolvedZip.value || t
         const decompressed = LZString.decompressFromEncodedURIComponent(zipToDecompress)
         const { d } = JSON.parse(decompressed)
         const quoteSnippet = d.substring(0, 40)
@@ -150,7 +153,7 @@ export const useSlugInitializer = () => {
     const navEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming
     const fullUrl = navEntry?.name || ''
 
-    const sectionId = route.query.s as string
+    const sectionId = route.query.s ? route.query.s as string : route.query.i ? route.query.i as string : null
 
     if (route.hash.startsWith('#note-')) { // NOTE HASH
       console.log('if1: hash startsWith "note-')
@@ -167,7 +170,7 @@ export const useSlugInitializer = () => {
       }, 50)
     } else if (route.hash.length === 0 // NO HASH here
       && !fullUrl.includes('#:~:text=')
-      && !(route.query.s || sectionId)
+      && !(route.query.s || sectionId || route.query.i)
       && !(route.query.h)) {
       // Before this code the page opened in the bottom view
       console.log('if3: no hash or query')

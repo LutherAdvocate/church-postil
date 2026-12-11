@@ -4,9 +4,9 @@ import LZString from 'lz-string'
 const route = useRoute()
 
 const props = defineProps<{
+  headline?: string
   title: string
   description?: string
-  headline?: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   zip?: any
 }>()
@@ -31,6 +31,7 @@ const h = computed(() => {
   return unpackedData.value?.h || props.headline || 'Luther\'s Church Postil'
 })
 
+/*
 const t = computed(() => {
   return unpackedData.value?.t || props.title || 'Luther\'s Best Book'
 })
@@ -38,6 +39,7 @@ const t = computed(() => {
 const cta = computed(() => {
   return props.description || 'Tap to read the Luther quote →'
 })
+*/
 </script>
 
 <template>
@@ -97,25 +99,32 @@ const cta = computed(() => {
       </svg>
     </div>
 
-    <!-- HARMONIZED TYPOGRAPHY (larger + centered for Messenger thumbnail & wide card) -->
+    <!-- HARMONIZED TYPOGRAPHY (Button CTA + Balanced Hierarchy) -->
     <div class="px-16 relative flex flex-col items-center text-center">
-      <p class="uppercase text-[36px] text-[#00DC82] mb-4 font-bold">
-        {{ h }}
+      <!-- 1. Prominent Emerald Button CTA -->
+      <div
+        class="px-10 py-4 mb-10 rounded-2xl flex items-center justify-center bg-[#00DC82]"
+        style="box-shadow: 0 10px 30px rgba(0, 220, 130, 0.35);"
+      >
+        <span class="uppercase text-[32px] tracking-wider text-[#020420] font-extrabold">
+          Click to read this quote
+        </span>
+      </div>
+
+      <!-- 2. Soft Lead-in Subtitle -->
+      <p class="text-[42px] font-medium text-slate-300 mb-3">
+        Directly from Luther's
       </p>
 
-      <h1 class="text-[64px] font-bold leading-tight mb-10 text-white max-w-[1000px]">
-        {{ t }}
+      <!-- 3. Primary Focal Point: Postil Volume -->
+      <h1 class="text-[64px] font-bold leading-tight text-white max-w-[1000px] mb-8">
+        {{ h }}
       </h1>
 
-      <div
-        style="border-left: 4px solid #00DC82;"
-        class="pl-6 py-2"
-      >
-        <p class="text-[42px] font-semibold text-[#00DC82]">
-          {{ cta }}
-        </p>
-      </div>
+      <!-- 4. Centered Emerald Accent Rule -->
+      <div class="w-28 h-[5px] rounded-full bg-[#00DC82]" />
     </div>
+
     <!-- END OF OG-IMAGE COMPONENT QUOTELINK -->
   </div>
 </template>

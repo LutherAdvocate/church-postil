@@ -81,29 +81,34 @@ const surround = computed(() => {
   return [flat[idx - 1], flat[idx + 1]]
 })
 
-let sData = null as any
+let zData = null as any
 
 // UPDATED TO REPLACE TOROS SHORT URL WITH LAYOUT, HEIGHT AND WIDTH (THAT WAS REMOVED FROM ADDNOTETOMDPAGE COMPONENT)
 const sParam = route.query.s as string | undefined
-const resolvedZip = useState<string | null>(`slug-zip-${route.query.s}`, () => null)
+const iParam = route.query.i as string | undefined
+const tParam = sParam ? sParam : iParam ? iParam : null
+
+console.log('tParam is: ', tParam)
+
+const resolvedZip = useState<string | null>(`slug-zip-${tParam}`, () => null)
 // let ogWidth = 1200
 // let ogHeight = 630
 
-if (sParam) {
-  if (sParam.length === 6) {
+if (tParam) {
+  if (tParam.length === 6) {
     const { data } = await useFetch<{ zip: string | null; w?: number; h?: number }>('/api/db/slug', {
-      query: { id: sParam }
+      query: { id: tParam }
     })
     resolvedZip.value = data.value?.zip || null
     // if (data.value?.w) ogWidth = data.value.w
     // if (data.value?.h) ogHeight = data.value.h
   } else {
-    resolvedZip.value = sParam
+    resolvedZip.value = tParam
   }
 
   if (resolvedZip.value) {
     try {
-      sData = JSON.parse(LZString.decompressFromEncodedURIComponent(resolvedZip.value))
+      zData = JSON.parse(LZString.decompressFromEncodedURIComponent(resolvedZip.value))
     } catch (e) { console.error('Unzip of s-query failed', e) }
   }
 }
@@ -116,35 +121,35 @@ const {layout, headerMeta, ogUrl } = useOgRouteState(page.value?.body)
 // const site = useSiteConfig() // required for og-image
 
 useSeoMeta({
-  title: () => headerMeta?.title || sData?.t || page.value?.title, // This title comes below the shared image - I don't want to have the same title in image and below it
-  ogTitle: () => headerMeta?.title || sData?.t || page.value?.title, // route.path.startsWith('/en') ? 'Luther\'s Church Postil' : 'Luthers Kirke Postille', // page?.value?.title,
-  description: () => headerMeta?.description || sData?.d || page.value?.description,
-  ogDescription: () => headerMeta?.description || sData?.d || page.value?.description, // route.query.s ? (locale.value === 'en' ? 'Read this quote from Luther...' : 'Les dette sitatet fra Luther...') : page?.value?.description,
+  title: () => headerMeta?.title || zData?.t || page.value?.title, // This title comes below the shared image - I don't want to have the same title in image and below it
+  ogTitle: () => headerMeta?.title || zData?.t || page.value?.title, // route.path.startsWith('/en') ? 'Luther\'s Church Postil' : 'Luthers Kirke Postille', // page?.value?.title,
+  description: () => headerMeta?.description || zData?.d || page.value?.description,
+  ogDescription: () => headerMeta?.description || zData?.d || page.value?.description, // route.query.s ? (locale.value === 'en' ? 'Read this quote from Luther...' : 'Les dette sitatet fra Luther...') : page?.value?.description,
   ogUrl: () => ogUrl // `${site.url}${route.fullPath}` // route.path
 })
 
 console.log('🖼️ OG Image Input:', {
   headerMeta,
   layout,
-  sData,
+  zData,
   editorContent: imageData.value.content,
   resolved: {
-    headline: sData?.h || imageData.value.content.h || headline.value,
-    title: sData?.t || imageData.value.content.t || page.value.title,
-    description: sData?.d || imageData.value.content.d || page.value.description,
+    headline: zData?.h || imageData.value.content.h || headline.value,
+    title: zData?.t || imageData.value.content.t || page.value.title,
+    description: zData?.d || imageData.value.content.d || page.value.description,
     zip: route.query.zip || route.params.zip,
   },
 })
 
 // Shorten the quote ONLY for the Wide OG thumbnail image
-const shortDescription = sData?.d
-  ? (sData.d.length > 70 ? `${sData.d.slice(0, 70).trim()}…` : sData.d)
+const shortDescription = zData?.d
+  ? (zData.d.length > 70 ? `${zData.d.slice(0, 70).trim()}…` : zData.d)
   : (imageData.value.content.d || page.value.description)
 
 defineOgImage(layout, {
-    title: headerMeta?.title || sData?.t || imageData.value.content.t || page.value.title,
-    description: headerMeta?.description || shortDescription, // sData?.d || imageData.value.content.d || page.value.description,
-    headline: headerMeta?.headline || sData?.h || imageData.value.content.h || headline.value,
+    headline: headerMeta?.headline || zData?.h || imageData.value.content.h || headline.value,
+    title: headerMeta?.title || zData?.t || imageData.value.content.t || page.value.title,
+    description: headerMeta?.description || shortDescription, // zData?.d || imageData.value.content.d || page.value.description,
     zip: route.query.zip || route.params.zip as any
   }
 )

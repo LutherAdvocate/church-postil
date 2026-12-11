@@ -11,6 +11,7 @@ const { copy, copied } = useClipboard({ legacy: true })
 
 const { openEditor, imageData, headlineT } = useImageState()
 
+/*
 const getBreadcrumbs = (el: HTMLElement) => {
   // 1. Find all headers on the page
   const headers = Array.from(document.querySelectorAll('h2, h3, h4, h5, h6'))
@@ -39,6 +40,9 @@ const getBreadcrumbs = (el: HTMLElement) => {
 
   return breadcrumbs.join(' > ')
 }
+*/
+
+const { getHeaderInfoFromElement } = useHeaderBreadcrumb()
 
 const handleShareClick = () => {
   // 1. Get the element using the ID provided by Nuxt Content
@@ -50,7 +54,7 @@ const handleShareClick = () => {
   }
 
   // 2. Use the tool to get the string
-  const breadcrumbString = getBreadcrumbs(targetElement)
+  const breadcrumbString = getHeaderInfoFromElement(targetElement)
 
   // 2. We grab the text of the header we clicked DIRECTLY from the screen
   const clickedHeaderText = targetElement.innerText.replace('#', '').trim()
@@ -70,7 +74,7 @@ const handleShareClick = () => {
 
   // 3. Send the data to your Image Editor
   imageData.value.content.h = route.path.startsWith("/en") ? displayUrl : headlineT.value
-  imageData.value.content.t = route.path.startsWith("/en") ? breadcrumbString : ctxTitle
+  imageData.value.content.t = (route.path.startsWith("/en") ? breadcrumbString.breadcrumb : ctxTitle) || ''
   imageData.value.content.d = clickedHeaderText || 'Clicked H el.'
 
   openEditor({

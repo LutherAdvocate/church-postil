@@ -7,9 +7,9 @@ console.log('LOG: OgImage Wide.satori loading!')
 const route = useRoute()
 
 const props = defineProps<{
+  headline?: string
   title: string
   description: string
-  headline?: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   zip?: any
 }>()
@@ -116,11 +116,17 @@ const d = computed(() => {
     </div>
 
     <div class="relative flex flex-col p-16 pt-24">
-      <p class="text-[#00DC82] uppercase font-bold text-[32px] tracking-wide mb-6">
+      <p
+        class="text-[#00DC82] uppercase font-bold text-[32px] tracking-wide mb-6"
+        style="white-space: pre-wrap;"
+      >
         {{ h }}
       </p>
 
-      <h1 class="text-white text-[58px] font-black mb-10 leading-[1.1]">
+      <h1
+        class="text-white text-[58px] font-black mb-10 leading-[1.1] whitespace-pre-line"
+        style="white-space: pre-wrap;"
+      >
         {{ t }}
       </h1>
       <!-- Place this after {{ t }} inside the h1 tag
@@ -130,7 +136,10 @@ const d = computed(() => {
         </span>
         -->
 
-      <p class="break-normal text-slate-300 text-[44px] italic leading-[1.4] border-l-8 border-[#00DC82]/30 pl-8">
+      <p
+        class="break-normal text-slate-300 text-[44px] italic leading-[1.4] border-l-8 border-[#00DC82]/30 pl-8"
+        style="white-space: pre-wrap;"
+      >
         {{ d }}
       </p>
     </div>
