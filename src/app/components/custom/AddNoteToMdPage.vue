@@ -42,6 +42,8 @@ onMounted(() => {
     if (text.length > 0) {
       const range = selection?.getRangeAt(0)
       tempMobileRect.value = range?.getBoundingClientRect()
+      const tempMobileRange = ref<Range | null>(null)
+      tempMobileRange.value = range ? range.cloneRange() : null
       tempMobileText.value = text
       isSelecting.value = true
     } else {
@@ -91,6 +93,16 @@ const lastActionTime = useLastActionTime() as any// For the "Double-fire" shield
 const tempMobileRect = ref<any>(null)
 const tempMobileText = ref<any>(null)
 const placeholderText = usePlaceholderText()
+
+const {
+  // layoutVersion,
+  resolveAnchorBoxes,
+  createNoteOnDblClick,
+  createHeaderBobble,
+  saveHighlightedText,
+  startDragging
+} = useNoteAnchor(() => props.target)
+
 
 const handleTextInteraction = (event: Event) => {
   // console.log(`[Interaction] Type: ${event.type}, Target:`, event.target)
@@ -285,6 +297,7 @@ const handleTextInteraction = (event: Event) => {
 const { imageData, openEditor } = useImageState()
 const ctx = imageData.value.pageContext // ctx.title gives page title etc. then we also have ctx.description and ctx.path
 
+/* ----- OLD LOGIC FOR DOUBLE-CLICK NOTE CREATION (REPLACED BY useNoteAnchor) -----
 const createNoteOnDblClick = (rect, text) => {
   if (!props.target) return
 
@@ -316,8 +329,9 @@ const createNoteOnDblClick = (rect, text) => {
     if (note) note.isOpen = true
   }, 10)
   // console.log(`[Creation] New Note ID: ${newNote.id} at ${top}, ${left}`)
-}
+} */
 
+/* ----- OLD LOGIC FOR HEADER BOBBLE CREATION (REPLACED BY useNoteAnchor) -----
 const createHeaderBobble = (rect, text) => {
   if (!props.target) return
 
@@ -344,13 +358,9 @@ const createHeaderBobble = (rect, text) => {
 
   allNotes.value.push(newNote)
   // console.log(`[Creation] New Note ID: ${newNote.id} at ${top}, ${left}`)
-}
+} */
 
-const deleteNote = (id: number) => {
-  // Filters the global list directly
-  allNotes.value = allNotes.value.filter(n => n.id !== id)
-}
-
+/* ----- OLD LOGIC FOR SAVING HIGHLIGHTED TEXT (REPLACED BY useNoteAnchor) -----
 const saveHighlightedText = (rect, text) => {
   // LOCK OUT all background logic immediately
   lastActionTime.value = Date.now()
@@ -372,10 +382,10 @@ const saveHighlightedText = (rect, text) => {
 
   // 3. Push to the global list (since pageNotes is a computed setter)
   allNotes.value.push(newNote)
-}
+} */
 
 /* DRAGGING THE NOTE BOBBLES (ON PC) */
-
+/*
 const startDragging = (ev: PointerEvent, note: any) => {
   const target = ev.currentTarget as HTMLElement
   const startTime = Date.now()
@@ -421,7 +431,7 @@ const startDragging = (ev: PointerEvent, note: any) => {
 
   window.addEventListener('pointermove', onMove)
   window.addEventListener('pointerup', onEnd)
-}
+} */
 
 // Inside AddNoteToMdPage.vue
 defineExpose({
@@ -448,6 +458,11 @@ const pencilLogger = (el: any, note: any) => {
   }
 }
 */
+
+const deleteNote = (id: number) => {
+  // Filters the global list directly
+  allNotes.value = allNotes.value.filter(n => n.id !== id)
+}
 
 const confirmHighlight = () => {
   const selection = window.getSelection()
@@ -644,6 +659,22 @@ const openImageEditorWithNote = (note) => {
     d: imageData.value.content.d
   })
 }
+
+const layoutVersion = useLayoutVersion()
+
+const getNotePosition = (note: any) => {
+  void layoutVersion.value
+  const boxes = resolveAnchorBoxes(props.target, note.anchor)
+  const first = boxes[0]
+  const fallback = [{ top: note.top, left: note.left, width: note.width, height: note.height }]
+  return {
+    top: first ? first.top : note.top,
+    left: first ? first.left : note.left,
+    width: first ? first.width : note.width,
+    height: first ? first.height : note.height,
+    boxes: boxes.length > 0 ? boxes : fallback
+  }
+} // https://share.google/aimode/aHzQFaG8mAN4ad7yq
 </script>
 
 <template>
@@ -659,6 +690,10 @@ const openImageEditorWithNote = (note) => {
           top: (tempMobileRect.top - 35) + 'px',
           left: (setCopyMenuPosition(tempMobileRect.left)) + 'px'
         }"
+        @pointerdown.stop
+        @touchstart.stop
+        @touchend.stop
+        @click.stop
       >
         <!--  left: (tempMobileRect.left + (tempMobileRect.width / 2) - 25) + 'px' -->
         <div
@@ -673,7 +708,7 @@ const openImageEditorWithNote = (note) => {
             label="Highlight"
             size="xs"
             color="primary"
-            @pointerdown.stop="confirmHighlight"
+            @pointerdown.stop.prevent="confirmHighlight"
           />
 
           <UButton
@@ -698,12 +733,14 @@ const openImageEditorWithNote = (note) => {
 
     <div
       v-for="note in pageNotes"
+      :id="'note-' + note.id"
       :key="note.id"
       class="note-item group"
       :class="{ 'is-highlight': note.isHighlight, 'is-open pointer-events: none': note.isOpen }"
       :style="{
-        top: `${note.top}px`,
-        left: `${note.left}px`,
+        scrollMarginTop: '180px',
+        top: `${getNotePosition(note).top}px`,
+        left: `${getNotePosition(note).left}px`,
         width: note.isHighlight ? note.width + 'px' : 'auto',
         zIndex: note.isOpen ? 2000 : 1000
       }"
@@ -725,13 +762,28 @@ const openImageEditorWithNote = (note) => {
             <!-- class="touch-action-none"  -->
 
             <template v-else>
-              <div
-                class="highlight-box"
-                :style="{
-                  width: note.width + 'px',
-                  height: note.height + 'px'
-                }"
-              />
+             <!-- Line 1 highlight box (keeps exact layout for pencil-btn) -->
+            <div
+              class="highlight-box"
+              :style="{
+                width: getNotePosition(note).width + 'px',
+                height: getNotePosition(note).height + 'px'
+              }"
+            />
+            <!-- Wrapped lines 2, 3, ... -->
+            <div
+              v-for="(box, idx) in getNotePosition(note).boxes.slice(1)"
+              :key="idx"
+              class="highlight-box absolute z-20 !pointer-events-auto !cursor-pointer"
+              :style="{
+                top: (box.top - getNotePosition(note).top) + 'px',
+                left: (box.left - getNotePosition(note).left) + 'px',
+                width: box.width + 'px',
+                height: box.height + 'px'
+              }"
+              @pointerdown.stop
+              @click.stop="note.isOpen = !note.isOpen"
+            />
               <!--  <UButton :ref="(el) => pencilLogger(el, note)" ... -->
               <UButton
                 icon="i-heroicons:pencil"

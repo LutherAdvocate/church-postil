@@ -6,25 +6,19 @@ import LZString from 'lz-string'
 export const useSlugInitializer = () => {
   const route = useRoute()
 
-  const { allNotes } = useNotes()
-
   const scrollToNoteFromHash = () => {
-    console.log('Log from scrollToNoteFromhash (line 11 in useSlugInitializer)')
     const noteId = route.hash?.replace('#note-', '')
-    const targetNote = allNotes.value.find(n => String(n.id) === noteId)
+    if (!noteId) return
 
-    if (targetNote) {
-      const notePos = targetNote.top
-
-      // Your discovered "Sweet Spot" formula
-      const responsiveOffset = window.innerWidth * 0.7
-      const finalTarget = notePos + responsiveOffset
-
-      window.scrollTo({
-        top: finalTarget - 70,
-        behavior: 'smooth'
-      })
-    }
+    nextTick(() => {
+      setTimeout(() => {
+        const noteEl = document.getElementById(`note-${noteId}`)
+        console.log('[scrollToNoteFromHash] noteId:', noteId, 'found:', noteEl)
+        if (noteEl) {
+          noteEl.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }
+      }, 200)
+    })
   }
 
   const handleRouteLogic = () => {
@@ -83,7 +77,11 @@ export const useSlugInitializer = () => {
         const zipToDecompress = resolvedZip.value || t
         const decompressed = LZString.decompressFromEncodedURIComponent(zipToDecompress)
         const { d } = JSON.parse(decompressed)
-        const quoteSnippet = d.substring(0, 40)
+        const withoutRef = d.replace(/^Ref:\s*/i, '')
+        const cleanD = withoutRef.includes('«')
+          ? withoutRef.split('«')[1].split('»')[0]
+          : withoutRef
+        const quoteSnippet = cleanD.substring(0, 40) // d.substring(0, 40)
 
         // 1. Find the paragraph
         const paragraphs = document.querySelectorAll('p')
@@ -104,7 +102,7 @@ export const useSlugInitializer = () => {
 
           // 2. We need to find the text even if there are slight spacing differences
           // We'll search for the raw quote 'd'
-          const quoteToHighlight = d.trim()
+          const quoteToHighlight = cleanD.trim() // d.trim()
 
           // 3. Use a "Replace" to wrap the quote in a <mark> tag
           // We use a regex or simple replace to add the styling
@@ -240,7 +238,7 @@ export const useSlugInitializer = () => {
     handleRouteLogic()
   })
 
-  // This handles the "Jumping" if you are already on the page
+  // This handles the "Jumping" if I am already on the page
   watch(() => route.hash, () => {
     console.log('Watching hash from slug.vue')
     if (route.hash.startsWith('#note-'))

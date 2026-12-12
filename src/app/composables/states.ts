@@ -24,5 +24,6 @@ export const useUrlHash = () => useState<string>('urlHash', () => '')
 export const usePageTitle = () => useState<string>('pageTitle', () => '')
 
 export const useSourceVolume = () => useState<string>('sourceVolume', () => '')
+export const useLayoutVersion = () => useState<number>('layoutVersion', () => ref(0))
 
 // export const useCloseElement = () => useState<HTMLButtonElement>('closeElement', () => null)

@@ -1,5 +1,6 @@
 // src/app/composables/useNotes.ts
 import { useLocalStorage } from '@vueuse/core'
+import type { TextAnchor } from './useNoteAnchor'
 
 export interface ChurchNote {
   id: number
@@ -16,6 +17,7 @@ export interface ChurchNote {
   isPinned?: boolean
   isOpen?: boolean
   isHighlight?: boolean
+  anchor?: TextAnchor | null
   // createdAt: string
   //updatedAt: string
 }
