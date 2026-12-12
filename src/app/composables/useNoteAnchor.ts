@@ -223,6 +223,17 @@ export const useNoteAnchor = (
   }
 
   const createNoteOnDblClick = (rect: MouseEvent | Touch | DOMRect, text: string) => {
+    // Preventing the creation of more than one note bobble with the same auto inserted quote inside
+        const normalizedText = text.trim()
+    if (normalizedText) {
+      const existing = allNotes.value.find(
+        n => n.path === route.path && !n.isHighlight && n.text.trim() === normalizedText
+      )
+      if (existing) {
+        return
+      }
+    } // End of preventing the creation of more than one note bobble with the same auto inserted quote inside
+
     const container = getContainer()
     if (!container) return
     lastActionTime.value = Date.now()

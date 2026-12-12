@@ -667,9 +667,10 @@ const getNotePosition = (note: any) => {
   const boxes = resolveAnchorBoxes(props.target, note.anchor)
   const first = boxes[0]
   const fallback = [{ top: note.top, left: note.left, width: note.width, height: note.height }]
+  const rawLeft = first ? first.left : note.left
   return {
     top: first ? first.top : note.top,
-    left: first ? first.left : note.left,
+    left: !note.isHighlight ? Math.max(14, rawLeft) : rawLeft,
     width: first ? first.width : note.width,
     height: first ? first.height : note.height,
     boxes: boxes.length > 0 ? boxes : fallback
@@ -680,7 +681,7 @@ const getNotePosition = (note: any) => {
 <template>
   <div
     v-if="target"
-    class="notes-layer"
+    class="notes-layer overflow-x-clip"
   >
     <Transition name="fade">
       <div
@@ -736,12 +737,12 @@ const getNotePosition = (note: any) => {
       :id="'note-' + note.id"
       :key="note.id"
       class="note-item group"
-      :class="{ 'is-highlight': note.isHighlight, 'is-open pointer-events: none': note.isOpen }"
+      :class="{ 'is-highlight': note.isHighlight, 'is-open pointer-events-none': note.isOpen }"
       :style="{
         scrollMarginTop: '180px',
         top: `${getNotePosition(note).top}px`,
         left: `${getNotePosition(note).left}px`,
-        width: note.isHighlight ? note.width + 'px' : 'auto',
+        width: note.isHighlight ? getNotePosition(note).width + 'px' : 'auto',
         zIndex: note.isOpen ? 2000 : 1000
       }"
     >
