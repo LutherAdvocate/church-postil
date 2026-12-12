@@ -247,7 +247,7 @@ export const useNoteAnchor = (
 
     allNotes.value.push(newNote)
 
-    /* // Prevent the note bobble and keyboard to pop up on creation
+    /* // Commented out to prevent the note bobble and keyboard from popping up on creation
     setTimeout(() => {
       const note = allNotes.value.find(n => n.id === newNote.id)
       if (note) note.isOpen = true

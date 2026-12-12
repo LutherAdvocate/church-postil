@@ -81,7 +81,7 @@ export const useSlugInitializer = () => {
         const cleanD = withoutRef.includes('«')
           ? withoutRef.split('«')[1].split('»')[0]
           : withoutRef
-        const quoteSnippet = cleanD.substring(0, 40) // d.substring(0, 40)
+        const quoteSnippet = cleanD.trim() // d.substring(0, 40)
 
         // 1. Find the paragraph
         const paragraphs = document.querySelectorAll('p')

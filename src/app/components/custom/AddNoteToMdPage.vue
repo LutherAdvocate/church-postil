@@ -790,7 +790,7 @@ const getNotePosition = (note: any) => {
                 variant="ghost"
                 size="xs"
                 color="neutral"
-                class="pencil-btn absolute -top-1 right-3 translate-x-[100%] translate-y-[-50%]"
+                class="pencil-btn absolute -top-4 -left-1 z-20"
                 @click.stop="note.isOpen = !note.isOpen"
               />
             </template>
