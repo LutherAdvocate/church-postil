@@ -1,18 +1,11 @@
 <!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
-import * as locales from '@nuxt/ui/locale'
 import { useWindowScroll, useWindowSize } from '@vueuse/core'
 import type { DropdownMenuItem } from '@nuxt/ui'
 import { computed, nextTick } from '#imports'
 
 const toast = useToast()
-
-/*
-const allNotes = useLocalStorage<any[]>('global-church-notes', [])
-const { copyRichNotesToGmail } = useExport()
-*/
-const { allNotes } = useNotes()
+const { allNotes } = useNotes() // useLocalStorage<any[]>('global-church-notes', [])
 const { sendToGmail } = useExport()
 const { copyNotesToClipboard } = useClipboard()
 
@@ -54,6 +47,8 @@ const downloadNotes = () => {
   const cleanNotes = groupedNotes.value.filter(g => g.items.some(i => i.text.length > 0))
   $exportNotesAsFile(cleanNotes)
 }
+
+// const { copyRichNotesToGmail } = useExport()
 
 /* Above is only the gmail send code */
 
@@ -163,62 +158,16 @@ defineShortcuts({
 /* ------------- TOGGLE LANGUAGE BUTTON ------------- */
 
 const {
-  $toggleLanguageOnMainPages,
   $keyboardClickK,
   $keyboardClickM,
   $localeDate, // for notes
   $openPrintableMdNotes,
   $openStyledNotes,
   $exportNotesAsFile
-  // $created
 } = useNuxtApp() as any
 
-const { locale } = useI18n()
-const uiLocale = computed(() => locales[locale.value as keyof typeof locales])
-const { getPagePath } = useOppositeLanguage()
-
+const { toggleLang } = useOppositeLanguage()
 const isLang = ref(false)
-const pageId = usePageId() as any
-const urlHash = useUrlHash()
-const route = useRoute()
-
-const toggleLang = () => {
-  isLang.value = isLang.value === true ? false : true
-  locale.value = locale.value === 'en' ? 'da' : 'en'
-
-  if (pageId !== null && pageId.value?.length === 4) {
-    // Grab your data from JSON
-    const targetPath = getPagePath(pageId.value, locale.value)
-
-    const [path, hash] = targetPath.split('#') as any
-    const isHash = hash !== undefined
-
-    if (isHash) {
-      urlHash.value = hash
-      navigateTo({
-        path: path,
-        hash: `#${hash || undefined}`, // `#${hash}`
-        // This is your "message" to the router
-        state: { skipHistoryScroll: true }
-      })
-    } else { // no hash
-      if (isMobile.value)
-        navigateTo(`${path}`, {
-          external: true
-        })
-      else {
-        router.push(`${path}`)
-      }
-    }
-  } else { // not pageId
-    $toggleLanguageOnMainPages(locale.value)
-    console.log('No pageId found for this path; ', route.path)
-  }
-  // Print Message about translation only when necessary
-  if (!(route.path.endsWith('/notes') || route.path.endsWith('/intro'))) {
-    toast.add({ title: `${uiLocale.value.name}`, description: locale.value === 'da' ? 'Oversettelse' : 'Translation' })
-  } else console.log('No translation for /notes and /intro')
-}
 
 // https://share.google/aimode/SQerCGjVs75LHYtJV
 
@@ -696,7 +645,7 @@ const isNoteActionsOpen = ref(false)
                 </UChip>
                 <template #body>
                   <div
-                    class="max-h-[80vh] flex flex-col u-command-palette-parent overflow-hidden"
+                    class="max-h-[72dvh] lg:max-h-[80vh] flex flex-col u-command-palette-parent overflow-hidden"
                     :class="{ 'hide-note-details': !showDescriptions }"
                   >
                     <!--

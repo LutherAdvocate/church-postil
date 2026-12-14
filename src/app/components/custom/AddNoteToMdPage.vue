@@ -515,6 +515,8 @@ const copyToClipboard = () => {
     icon: 'i-heroicons:clipboard-document-check'
   })
   selection?.removeAllRanges()
+  isSelecting.value = false
+  reset()
 }
 
 const setCopyMenuPosition = (left) => {
@@ -650,9 +652,10 @@ const sharePageLinkWithQuote = async (note) => {
 }
 
 const openImageEditorWithNote = (note) => {
+  console.log('Path is: ', imageData.value.pageContext.path)
   imageData.value.content.h = ctx.path.startsWith("/en") ? ctx.title : props.headline
   imageData.value.content.t = ctx.path.startsWith("/en") ? props.urlAsText : ctx.title // The "Parents" go here - if shared header c.f. /component/content/ProseHeaderBase.vue
-  imageData.value.content.d = note.text || 'Note'
+  imageData.value.content.d = note.text.replace('Ref: «', 'Luther: «') || 'Note'
   openEditor({
     h: imageData.value.content.h,
     t: imageData.value.content.t,
@@ -718,7 +721,7 @@ const getNotePosition = (note: any) => {
             label="Copy"
             size="xs"
             color="primary"
-            @pointerdown.stop="copyToClipboard"
+            @pointerdown.stop.prevent="copyToClipboard"
           />
 
           <UButton
@@ -748,6 +751,7 @@ const getNotePosition = (note: any) => {
     >
       <UPopover
         v-model:open="note.isOpen"
+        :content="{ onOpenAutoFocus: (e: Event) => e.preventDefault() }"
         :popper="{ placement: 'top', strategy: 'fixed' }"
       >
         <template #default>
@@ -809,7 +813,6 @@ const getNotePosition = (note: any) => {
 
             <UTextarea
               v-model="note.text"
-              autofocus
               color="primary"
               variant="outline"
               :placeholder="placeholderText"

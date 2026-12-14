@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
-import * as locales from '@nuxt/ui/locale'
-
+const route = useRoute()
 const { header } = useAppConfig()
 const isDrawerOpen = ref(false)
 const openMenu = useOpenMenu() // const globalValue = useGlobalValue()
@@ -74,49 +72,12 @@ onMounted(() => {
   notMobile.value = width.value > 385
 })
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const { $toggleLanguageOnMainPages } = useNuxtApp() as any
-const { locale } = useI18n()
-const uiLocale = computed(() => locales[locale.value as keyof typeof locales])
-const { getPagePath } = useOppositeLanguage()
-
+const { toggleLang } = useOppositeLanguage()
 const isLang = ref(false)
-const pageId = usePageId()
-const router = useRouter()
-const urlHash = useUrlHash()
-const route = useRoute()
 
-const toggleLang = () => {
-  isLang.value = isLang.value === true ? false : true
-  locale.value = locale.value === 'en' ? 'da' : 'en'
-
-  if (pageId !== null && pageId.value?.length === 4) {
-    // Grab your data from JSON
-    const targetPath = getPagePath(pageId.value, locale.value)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const [path, hash] = targetPath.split('#') as any
-    const isHash = hash !== undefined
-
-    if (isHash) {
-      urlHash.value = hash
-      navigateTo({
-        path: path,
-        hash: `#${hash || undefined}`, // `#${hash}`
-        // This is your "message" to the router
-        state: { skipHistoryScroll: true }
-      })
-    } else {
-      router.push(path)
-    }
-  } else { // no pageId
-    // console.log('No page ID - main root page - path; ', route.path)
-    $toggleLanguageOnMainPages(locale.value)
-  }
-  // Print Message about translation only when necessary
-  if (!(route.path.endsWith('/notes') || route.path.endsWith('/intro'))) {
-    toast.add({ title: `${uiLocale.value.name}`, description: locale.value === 'da' ? 'Oversettelse' : 'Translation' })
-  } else console.log('No translation for /notes and /intro')
-}
+const isRootPath = computed(() =>
+  ['/', '/da', '/da/', '/en', '/en/'].includes(route.path)
+)
 </script>
 
 <template>
@@ -162,7 +123,7 @@ const toggleLang = () => {
         <AppLogo class="w-auto h-6 shrink-0" />
       </NuxtLink>
 
-      <TemplateMenu />
+      <TemplateMenu :class="isRootPath ? '' : 'hidden lg:inline-flex'" />
     </template>
 
     <template #right>

@@ -1,14 +1,12 @@
 <!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
 import { h, resolveComponent } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
 import type { Column, Row, SortingFn } from '@tanstack/vue-table'
-// import type { SortFn } from '@tanstack/table-core'
 
 import { useClipboard, useWindowSize /* , useLocalStorage */ } from '@vueuse/core'
 
-const { locale } = useI18n()
+const locale = useAppLocale()
 // Construct the full URL using our helper
 
 const props = defineProps({

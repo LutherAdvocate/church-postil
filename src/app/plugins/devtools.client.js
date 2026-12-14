@@ -5,7 +5,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   if (import.meta.client) {
     window.nuxt = nuxtApp
     // Optional: Log it so you know it's ready
-    console.log('nuxtApp functions attached to window.nuxt.')
+    console.log('nuxtApp plugin functions made global through window.nuxt.')
   }
 
   return {

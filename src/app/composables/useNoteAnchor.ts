@@ -149,12 +149,10 @@ export const useNoteAnchor = (
       if (!container) return
 
       lastWidth = container.getBoundingClientRect().width
-      console.log('[useNoteAnchor] Observer attached. Initial width:', lastWidth)
 
       observer = new ResizeObserver((entries) => {
         const currentWidth = entries[0]?.contentRect.width ?? container.getBoundingClientRect().width
         if (Math.abs(currentWidth - lastWidth) > 0.05) {
-          console.log(`[useNoteAnchor] Width changed: ${lastWidth.toFixed(2)} -> ${currentWidth.toFixed(2)} | layoutVersion: ${layoutVersion.value + 1}`)
           lastWidth = currentWidth
           layoutVersion.value++ // Update layoutVersion
         }
@@ -257,6 +255,11 @@ export const useNoteAnchor = (
     }
 
     allNotes.value.push(newNote)
+
+    window.getSelection()?.removeAllRanges()
+    setTimeout(() => {
+      window.getSelection()?.removeAllRanges()
+    }, 50)
 
     /* // Commented out to prevent the note bobble and keyboard from popping up on creation
     setTimeout(() => {

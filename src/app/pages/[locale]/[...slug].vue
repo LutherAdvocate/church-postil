@@ -1,7 +1,6 @@
 <!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <script setup lang="ts">
 // source loading and saving json with id and files: https://gemini.google.com/share/1f70050d441f
-import { useI18n } from 'vue-i18n'
 import type { ContentNavigationItem } from '@nuxt/content'
 import { findPageHeadline } from '@nuxt/content/utils'
 import LZString from 'lz-string'
@@ -39,12 +38,12 @@ watchEffect(() => {
   }
 })
 
-const { locale } = useI18n()
+const locale = useAppLocale()
 
 const detectedLocale = computed(() => {
   if (route.path.startsWith('/da')) return 'da'
   if (route.path.startsWith('/en')) return 'en'
-  return locale.value // fallback to default i18n state
+  return locale.value
 })
 
 if (!page.value) {

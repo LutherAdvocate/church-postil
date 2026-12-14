@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// compoents/custom/OpenHeaderMenu.vue
-import { useI18n } from 'vue-i18n'
-import * as locales from '@nuxt/ui/locale'
 import type { AccordionItem, TabsItem } from '@nuxt/ui'
 import { findPageChildren } from '@nuxt/content/utils'
 import type { ContentNavigationItem } from '@nuxt/content'
@@ -9,69 +6,38 @@ import type { ContentNavigationItem } from '@nuxt/content'
 const route = useRoute()
 const router = useRouter()
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const { $toggleLanguageOnMainPages } = useNuxtApp() as any
-const { getPagePath } = useOppositeLanguage()
-const { locale } = useI18n()
-const uiLocale = computed(() => locales[locale.value as keyof typeof locales])
-const oldLocale = locale.value 
+const { getPagePath, toggleLang, toggleLanguageOnMainPages } = useOppositeLanguage()
+const locale = useAppLocale()
 const openMenu = useOpenMenu()
-const pageId = usePageId()
 
-/// 1. Keep track of the language state reactively
-// const currentLocaleState = ref(locale.value) // extracting the locale value from route.path
+let oldLocale = locale.value 
 
-watch(openMenu, () => {
-  if (openMenu.value === false) {
-    if (oldLocale !== locale.value) {      
-      // 🚨 Fix 1: Identify if we are actively sitting on a document/note root page
-      const isDocRootPage = route.path.endsWith('/note') || route.path.endsWith('/intro')
-      
-      // 🚨 Fix 2: Check if we are sitting strictly on a bare language index landing zone
-      const isLandingIndexPage = route.path === '/' || route.path === '/da' || route.path === '/en'
-
-      // 🌟 STEP 1: Handled in the first IF statement to manage index pages explicitly
-      if (isLandingIndexPage) {
-        console.log('$toggleLanguageOnMainPages')
-        $toggleLanguageOnMainPages(locale.value)
-        // Handle transitions strictly for index landing zones here if needed, 
-        // or let it pass gracefully.
-      } 
-      // 🌟 STEP 2: Explicitly intercept and PREVENT any redirection for da/note or da/intro
-      else if (isDocRootPage) {
-        console.log('Note or Intro page detected via OpenHeaderMenu (when the menu was closed)...')
-        // Do absolutely nothing. It breaks out of the loop and locks the page open!
-        return
-      } 
-      // 🌟 STEP 3: The original sermon engine handles the 6 main hash pages safely inside the ELSE statement
-      else { 
-        if (pageId !== null && pageId.value && pageId?.value.length === 4) {
-          const targetPath = getPagePath(pageId.value, locale.value)
-          const [pathStr, hash] = targetPath.split('#')
-          const isHash = hash !== undefined
-
-          if (isHash) {
-            urlHash.value = hash
-            navigateTo({
-              path: pathStr,
-              hash: `#${hash || undefined}`,
-              state: { skipHistoryScroll: true }
-            })
-          } else {
-            router.push(pathStr)
-          }
-        } else { // no pageId
-          console.log('No pageId found for this path; ', route.path)
-          // Runs your important hash redirection engine for the 6 main sermon pages!
-          $toggleLanguageOnMainPages(locale.value)
-        }
-      }
-      // Print Message about translation only when necessary
-      if (!(route.path.endsWith('/notes') || route.path.endsWith('/intro'))) {
-        toast.add({ title: `${uiLocale.value.name}`, description: locale.value === 'da' ? 'Oversettelse' : 'Translation' })
-      } else console.log('No translation for /notes and /intro')
-    }
+watch(openMenu, (isOpen) => {
+  if (isOpen) {
+    oldLocale = locale.value
+    return
   }
+
+  // Menu closed: only navigate if the user changed the language tab while the menu was open
+  if (oldLocale === locale.value) return
+
+  const isDocRootPage = route.path.endsWith('/note') || route.path.endsWith('/intro')
+  if (isDocRootPage) {
+    console.log('Note or Intro page detected via OpenHeaderMenu (when the menu was closed)...')
+    return
+  }
+
+  const isLandingIndexPage = route.path === '/' || route.path === '/da' || route.path === '/en'
+  if (isLandingIndexPage) {
+    toggleLanguageOnMainPages(locale.value)
+    return
+  }
+
+  // Flip back temporarily so toggleLang() toggles from oldLocale -> new selected tab language
+  const targetLocale = locale.value
+  locale.value = oldLocale
+  toggleLang()
+  locale.value = targetLocale
 })
 
 /* <!-- Tabs for toggle of language --> */
@@ -80,13 +46,12 @@ const tabs: TabsItem[] = [
   { label: 'Danish', icon: 'i-lucide:languages', slot: 'da', value: 'da' }
 ]
 
-const activeTab = ref(locale.value === 'en' ? 'en' : 'da')
+const activeTab = ref<'en' | 'da'>(locale.value)
 
-watch(activeTab, (newTabValue: string, oldTabValue) => {
+watch(activeTab, (newTabValue, oldTabValue) => {
   if (newTabValue !== oldTabValue) {
-    console.log('Watching activeTab -> (newTabValue !== oldTabValue)')
-    locale.value = newTabValue
-    showToast(`Language changed`, `Close the menu to switch lang.`)
+    locale.value = newTabValue as 'en' | 'da'
+    showToast('Language changed', 'Close the menu to switch lang.')
   }
 })
 

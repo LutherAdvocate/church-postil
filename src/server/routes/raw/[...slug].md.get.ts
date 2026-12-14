@@ -1,7 +1,6 @@
-import { useI18n } from 'vue-i18n'
 import { withLeadingSlash } from 'ufo'
 import { stringify } from 'minimark/stringify'
-import { queryCollection } from '@nuxt/content/nitro'
+import { queryCollection } from '@nuxt/content/server'
 import type { Collections } from '@nuxt/content'
 
 export default eventHandler(async (event) => {
@@ -10,10 +9,9 @@ export default eventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: false })
   }
 
-  const { locale } = useI18n()
   const path = withLeadingSlash(slug?.replace('.md', ''))
 
-  const page = await queryCollection(event, 'docs' as keyof Collections).path(`/${locale.value}/${path}`).first()
+  const page = await queryCollection(event, 'docs' as keyof Collections).path(path).first() // const page = await queryCollection(event, 'docs' as keyof Collections).path(`/${locale.value}/${path}`).first()
   if (!page) {
     throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: false })
   }

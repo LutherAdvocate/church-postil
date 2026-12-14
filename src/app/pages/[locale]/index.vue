@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
-
-const { locale } = useI18n()
-// const { path } = useRoute()
+const locale = useAppLocale()
 
 const { data: page } = await useAsyncData(
   `/${locale.value}/index`,
@@ -37,7 +34,7 @@ defineOgImage('Root', {
   description: 'With a lot of Study Tools and Share Options',
 })
 
-/*
+/* onMounted and Watchers for Query Parameters
 onMounted(() => {
   // Get query parameters from the URL
   const urlParams = new URLSearchParams(window.location.search)

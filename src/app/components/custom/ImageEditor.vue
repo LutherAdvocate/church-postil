@@ -86,8 +86,14 @@ const openPreview = async () => {
 const getClosestHeaderHashId = () => {
   // 1. Normalize for a fair comparison
   const normalize = (text: string) => {
-    return text.replace(/[«»"']/g, '').replace(/\s+/g, ' ').trim().toLowerCase()
+    return text
+      .replace(/^(Luther|Ref):\s*/i, '')
+      .replace(/[«»"']/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase()
   }
+
 
   const rawQuote = imageData.value.content.d
   const seeker = normalize(rawQuote).substring(0, 40)
@@ -230,7 +236,9 @@ const createPostWithImageAndUrl = async () => {
   const msgTemplate = `
 Check out this Luther Quote:
 
-«${dataToZip.d}» 
+${dataToZip.d.startsWith('Luther: «')
+  ? dataToZip.d
+  : `«${dataToZip.d}»`}
 
 Source:
 ${sourceUrl}
