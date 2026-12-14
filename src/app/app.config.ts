@@ -30,7 +30,7 @@ export default defineAppConfig({
         // Adjust the 'root' class: change top positioning to 'top-0'
         // and potentially remove background effects.
         // sticky top-0 z-10 bg-white dark:bg-gray-900 -mx-4 px-4 sm:px-6 sm:-mx-6 overflow-y-auto max-h-[calc(100vh)]
-        root: 'sticky top-0 z-10',
+        root: 'sticky top-0 z-30 bg-default',
         bottom: 'block !mt-0 !pt-0 !h-0 overflow-visible',
         content: '!pb-1'
       }

@@ -25,5 +25,6 @@ export const usePageTitle = () => useState<string>('pageTitle', () => '')
 
 export const useSourceVolume = () => useState<string>('sourceVolume', () => '')
 export const useLayoutVersion = () => useState<number>('layoutVersion', () => ref(0))
+export const useIsTocOpen = () => useState<boolean>('isTocOpen', () => false)
 
 // export const useCloseElement = () => useState<HTMLButtonElement>('closeElement', () => null)

@@ -29,7 +29,7 @@ export function useTocMenu(page: Ref<any>) {
 
   /* -------- SAVING NAV MENU REF & 3-SECOND POST-SCROLL TIMER ---------- */
   const tocMenuRef = ref<HTMLElement | null>(null)
-  const isTocOpen = ref(false)
+  const isTocOpen = useIsTocOpen()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const hashArrayRef = ref<any[]>([])
 

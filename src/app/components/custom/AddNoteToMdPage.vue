@@ -679,11 +679,14 @@ const getNotePosition = (note: any) => {
     boxes: boxes.length > 0 ? boxes : fallback
   }
 } // https://share.google/aimode/aHzQFaG8mAN4ad7yq
+
+const isTocOpen = useIsTocOpen()
 </script>
 
 <template>
   <div
     v-if="target"
+    v-show="!isTocOpen"
     class="notes-layer overflow-x-clip"
   >
     <Transition name="fade">

@@ -51,6 +51,85 @@ export const useOppositeLanguage = () => {
     return entry ? entry[0] : null
   }
 
+  // The following function prevents black screen when toggling between languages (on slow internet connection)
+  const openInNewTabWithLoader = (targetUrl: string, targetLocale: string) => {
+    const newWin = window.open('', '_blank')
+    if (!newWin) {
+      navigateTo(targetUrl, { open: { target: '_blank' } })
+      return
+    }
+
+    const title = targetLocale === 'da'
+      ? 'Henter dansk oversættelse...'
+      : 'Loading English translation...'
+
+    const heading = targetLocale === 'da'
+      ? 'Henter dansk oversættelse...'
+      : 'Loading English translation...'
+
+    const subtitle = targetLocale === 'da'
+      ? 'Langsom internetforbindelse gør indlæsningen lidt langsommere — men alt er okay, siden åbner om et øjeblik.'
+      : 'Slow internet is making loading take a little longer — everything is okay, your page will open shortly.'
+
+    newWin.document.write(`
+      <!doctype html>
+      <html>
+        <head>
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <title>${title}</title>
+          <style>
+            body {
+              margin: 0;
+              min-height: 100dvh;
+              padding: 15vh 24px 24px;
+              box-sizing: border-box;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: flex-start;
+              text-align: center;
+              background: #09090b;
+              color: #f4f4f5;
+              font-family: system-ui, -apple-system, sans-serif;
+            }
+            .spinner {
+              width: 44px;
+              height: 44px;
+              margin-bottom: 24px;
+              border: 4px solid rgba(255, 255, 255, 0.15);
+              border-top-color: #22c55e;
+              border-radius: 50%;
+              animation: spin 0.9s linear infinite;
+            }
+            @keyframes spin {
+              to { transform: rotate(360deg); }
+            }
+            h1 {
+              margin: 0 0 14px;
+              font-size: 1.55rem;
+              line-height: 1.3;
+              font-weight: 700;
+            }
+            p {
+              margin: 0;
+              max-width: 34ch;
+              font-size: 1.15rem;
+              line-height: 1.55;
+              color: #a1a1aa;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="spinner"></div>
+          <h1>${heading}</h1>
+          <p>${subtitle}</p>
+        </body>
+      </html>
+    `)
+    newWin.document.close()
+    newWin.location.href = targetUrl
+  }
+
   // Private helper (no longer needs a separate plugin file!)
   const toggleLanguageOnMainPages = (newLocale: string) => { // inside closeMenuAndUpdate
     const oldPath = ref<string>(window.location.pathname)
@@ -105,6 +184,7 @@ export const useOppositeLanguage = () => {
 
   const toggleLang = (/* newTab = false */) => {
     locale.value = locale.value === 'en' ? 'da' : 'en'
+    const nextLocale = locale.value
 
     if (pageId.value !== null && pageId.value?.length === 4) {
       const targetPath = getPagePath(pageId.value, locale.value)
@@ -113,7 +193,9 @@ export const useOppositeLanguage = () => {
 
       if (isHash) {
         urlHash.value = hash
-        navigateTo(
+        const fullUrl = hash ? `${path}#${hash}` : path
+        openInNewTabWithLoader(fullUrl, nextLocale)
+        /* navigateTo(
           {
             path: path,
             hash: hash ? `#${hash}` : undefined,
@@ -125,9 +207,10 @@ export const useOppositeLanguage = () => {
               target: '_blank'
             }
           }
-        )
+        ) */
       } else {
-        navigateTo(path, { open: { target: '_blank' } }) // newTab ? navigateTo(path, { open: { target: '_blank' } }) : router.push(path)
+        openInNewTabWithLoader(path, nextLocale)
+        // navigateTo(path, { open: { target: '_blank' } }) // newTab ? navigateTo(path, { open: { target: '_blank' } }) : router.push(path)
       }
     } else {
       toggleLanguageOnMainPages(locale.value)

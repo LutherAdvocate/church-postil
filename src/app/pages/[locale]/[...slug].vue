@@ -157,7 +157,8 @@ defineOgImage(layout, {
  * TOC MENU CODE SNIPPET FOR HANDLING THIS IN A CUSTOM COMPOSABLE
  */
 
-const { links, isTocOpen, clickOnContentToc, handleUpdate } = useTocMenu(page)
+const { links, clickOnContentToc, handleUpdate } = useTocMenu(page)
+const isTocOpen = useIsTocOpen()
 
 // Keep these in slug.vue if used by your note/highlight template:
 const pageContainer = ref(null)
