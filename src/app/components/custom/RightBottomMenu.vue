@@ -338,10 +338,11 @@ const noteGroups = computed(() => [
       description: note.path || '',
       suffix: note.path || note.title,
       title: `..${note.path} \n${note.title} \n${note.text} \n${$localeDate(note.id)}`,
-      icon: 'i-lucide:panel-left-close',
+      icon: note.text?.startsWith('Ref: «') ? 'i-lucide:message-circle-text' : 'i-lucide:highlighter',
       // What happens when you click the note in the palette:
       onSelect: () => {
         goToNote(note) // router.push(note.path) // `${note.path}#note-${note.id}`
+        console.log('Navigating to note:', note.text)
       }
     }))
   },

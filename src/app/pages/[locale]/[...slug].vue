@@ -272,25 +272,38 @@ const tocIcon = (open) => {
         @click="clickOnContentToc"
         @update:open="handleUpdate"
       >
-        <template
-          v-if="toc?.bottom"
-          #bottom
+      <template #bottom>
+        <!-- Zero-height anchor with the X floating right above it -->
+        <div
+          v-if="isTocOpen"
+          class="relative h-0 overflow-visible lg:hidden"
         >
-          <div
-            class="hidden lg:block space-y-6"
-            :class="{ '!mt-6': page.body?.toc?.links?.length }"
+          <button
+            type="button"
+            aria-label="Close table of contents"
+            class="absolute bottom-2 -right-2 z-50 flex h-8 w-8 items-center justify-center rounded-full border border-slate-700/80 bg-slate-900/90 text-info shadow-md backdrop-blur hover:bg-slate-800 hover:text-white"
+            @click="isTocOpen = false"
           >
-            <USeparator
-              v-if="page.body?.toc?.links?.length"
-              type="dashed"
-            />
+            ✕
+          </button>
+        </div>
 
-            <UPageLinks
-              :title="toc.bottom.title"
-              :links="links"
-            />
-          </div>
-        </template>
+        <!-- Your existing desktop bottom links (unchanged) -->
+        <div
+          v-if="toc?.bottom"
+          class="hidden lg:block space-y-6"
+          :class="{ '!mt-6': page.body?.toc?.links?.length }"
+        >
+          <USeparator
+            v-if="page.body?.toc?.links?.length"
+            type="dashed"
+          />
+          <UPageLinks
+            :title="toc.bottom.title"
+            :links="links"
+          />
+        </div>
+      </template>
       </UContentToc>
     </template>
   </UPage>
