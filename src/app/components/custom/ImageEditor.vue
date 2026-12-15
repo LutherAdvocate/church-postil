@@ -527,7 +527,7 @@ function onNoteSelect(item) {
               <!-- Docs (wide) View -->
               <div
                 v-else
-                class="relative z-10 pl-8 pr-4 flex flex-col"
+                class="relative z-10 pl-8 pr-4 pt-4 h-full flex flex-col justify-start overflow-hidden"
               >
                 <p
                   v-if="imageData.content.h"

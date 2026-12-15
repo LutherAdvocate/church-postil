@@ -26,3 +26,6 @@ logs
 
 # VSC
 .history
+
+# IGNORE NODEJS DEVELOPMENT
+_bible-build

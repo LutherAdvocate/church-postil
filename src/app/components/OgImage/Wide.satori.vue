@@ -65,7 +65,7 @@ const d = computed(() => {
 
 <template>
   <!-- <div class="w-full h-full flex flex-col justify-center bg-[#020420] relative overflow-hidden"> -->
-  <div class="w-[1200px] h-[630px] flex flex-col justify-center px-20 bg-[#020420] relative overflow-hidden">
+  <div class="w-[1200px] h-[630px] flex flex-col justify-start pt-12 px-20 bg-[#020420] relative overflow-hidden">
     <!-- THIE LIGHT SHINING FROM THE UPPER RIGHT CORNER -->
 
     <!--
