@@ -83,7 +83,7 @@ export default defineAppConfig({
 
   },
   footer: {
-    credits: `@LawyerKyrie • © ${new Date().getFullYear()}`,
+    credits: `@LutherAdvocate • © ${new Date().getFullYear()}`,
     colorMode: false,
     links: [{
       'icon': 'i-lucide:message-square',
@@ -97,7 +97,7 @@ export default defineAppConfig({
       'aria-label': 'Nuxt on X'
     }, {
       'icon': 'i-lucide:github',
-      'to': 'https://github.com/LawyerKyrie/church-postil/',
+      'to': 'https://github.com/LutherAdvocate/church-postil/',
       'target': '_blank',
       'aria-label': 'Church Postil on GitHub'
     }]
@@ -106,16 +106,16 @@ export default defineAppConfig({
     title: '', // 'Table of Content '
     bottom: {
       title: 'Community',
-      edit: 'https://github.com/LawyerKyrie/church-postil/edit/main/content',
+      edit: 'https://github.com/LutherAdvocate/church-postil/edit/main/content',
       links: [{
         icon: 'i-lucide:star',
         label: 'Star on GitHub',
-        to: 'https://github.com/LawyerKyrie/church-postil',
+        to: 'https://github.com/LutherAdvocate/church-postil',
         target: '_blank'
       }, {
         icon: 'i-lucide:book-open',
         label: 'Church Postil Docs',
-        to: 'https://github.com/LawyerKyrie/church-postil',
+        to: 'https://github.com/LutherAdvocate/church-postil',
         target: '_blank'
       }]
     }

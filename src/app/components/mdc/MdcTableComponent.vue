@@ -657,13 +657,7 @@ const isEmpty = computed(() => status.value === 'success' && (!rowItems.value ||
                         v-if="loadedBible"
                         class="flex items-center justify-between gap-4"
                       >
-                        <!-- {{ loadedBible.ref }} -->
-                        <UBadge
-                          size="sm"
-                          :label="loadedBible.tags"
-                          variant="subtle"
-                          class="mb-1 ml-2"
-                        />
+                        <!-- {{ loadedBible.ref }} /* UBadge removed */ -->
 
                         <UButton
                           color="neutral"
