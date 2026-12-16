@@ -241,7 +241,7 @@ onMounted(() => {
       label: true,
       bible: true,
       // value: false,
-      menu: false
+      menu: 'ontouchstart' in window || navigator.maxTouchPoints === 1 ? false : true
     }
 
     if (newVal > 540) {

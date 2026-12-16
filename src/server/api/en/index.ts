@@ -159,7 +159,7 @@ export default defineEventHandler(() => {
     { id: 6191, postil: 'Trinity II', tags: 'Epistle', label: '19.Sun.a.Trin.', bible: 'Eph 4: 22-28' },
     { id: 6192, postil: 'Trinity II', tags: 'Gospel', label: '19.Sun.a.Trin.', bible: 'Matt 9: 1-8' },
     { id: 6201, postil: 'Trinity II', tags: 'Epistle', label: '20.Sun.a.Trin.', bible: 'Eph 5: 15-21' },
-    { id: 6202, postil: 'Trinity II', tags: 'Gospel', label: '29.Sun.a.Trin.', bible: 'Matt 22: 1-14' },
+    { id: 6202, postil: 'Trinity II', tags: 'Gospel', label: '20.Sun.a.Trin.', bible: 'Matt 22: 1-14' },
     { id: 6211, postil: 'Trinity II', tags: 'Epistle', label: '21.Sun.a.Trin.', bible: 'Eph 6: 10-17' },
     { id: 6212, postil: 'Trinity II', tags: 'Gospel', label: '21.Sun.a.Trin.', bible: 'Joh 4: 46-54' },
     { id: 6215, postil: 'Trinity II', tags: 'Gospel', label: 'All Saint\'s Day', bible: 'Matt 5: 1-12' },

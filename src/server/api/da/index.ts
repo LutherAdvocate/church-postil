@@ -158,7 +158,7 @@ export default defineEventHandler(() => {
     { id: 6191, postil: 'Trefoldighed II', tags: 'Epistel', label: '19.Søn.e.Tref.', bible: 'Ef 4: 22-28' },
     { id: 6192, postil: 'Trefoldighed II', tags: 'Evangelium', label: '19.Søn.e.Tref.', bible: 'Matt 9: 1-8' },
     { id: 6201, postil: 'Trefoldighed II', tags: 'Epistel', label: '20.Søn.e.Tref.', bible: 'Ef 5: 15-21' },
-    { id: 6202, postil: 'Trefoldighed II', tags: 'Evangelium', label: '29.Søn.e.Tref.', bible: 'Matt 22: 1-14' },
+    { id: 6202, postil: 'Trefoldighed II', tags: 'Evangelium', label: '20.Søn.e.Tref.', bible: 'Matt 22: 1-14' },
     { id: 6211, postil: 'Trefoldighed II', tags: 'Epistel', label: '21.Søn.e.Tref.', bible: 'Ef 6: 10-17' },
     { id: 6212, postil: 'Trefoldighed II', tags: 'Evangelium', label: '21.Søn.e.Tref.', bible: 'Joh 4: 46-54' },
     { id: 6215, postil: 'Trefoldighed II', tags: 'Evangelium', label: 'AlleHelgensd.', bible: 'Matt 5: 1-12' },
