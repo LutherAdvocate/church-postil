@@ -208,6 +208,7 @@ const activeSourceAccordion = ref()
     v-if="showSourceInfo"
     v-model="activeSourceAccordion"
     :items="sourceAccordion"
+    :unmount-on-hide="false"
   >
     <template #content>
       <!-- <p class="pb-3.5 text-sm text-muted"></p> -->
