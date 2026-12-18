@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AccordionItem } from '@nuxt/ui'
+// import type { AccordionItem } from '@nuxt/ui'
 // import { useSourceVolume } from '../../composables/states'
 
 const props = defineProps({
@@ -20,9 +20,12 @@ const showSourceInfo = computed(() => {
 
 // Using computed ensures it updates if route.path changes
 const sourceObj = computed(() => {
-  let postilRef, volumeRef, urlRef, differences
+  let postilRef = ''
+  let volumeRef = ''
+  let urlRef = ''
+  let differences = ''
 
-  if (route.path.startsWith('/da')) return // if (locale.value !== 'en') return
+  if (route.path.startsWith('/da')) return { postilRef, volumeRef, urlRef, differences } // if (locale.value !== 'en') return
   else {
     let postil = props.title.split(' ')[0]
     if (postil === 'Trinity') {
@@ -84,18 +87,18 @@ useHead({
 
     return [{
       rel: 'canonical',
-      href: sourceObj.value?.urlRef === undefined ? props.source : sourceObj.value?.urlRef
+      href: () => `https://church-postil.vercel.app${route.path}` // href: sourceObj.value?.urlRef === undefined ? props.source : sourceObj.value?.urlRef
     }]
   })
 })
 
 /* ------- CREDIT AND SOURCES --------- */
-const sourceAccordion: AccordionItem[] = [
+/* const sourceAccordion: AccordionItem[] = [
   {
     label: 'Source & Publication History',
-    icon: 'i-lucide:history'
+    icon: 'i-lucide-history'
   }
-]
+] */
 
 const getPostil = () => {
   const pathArray = route.path.split('/')
@@ -122,7 +125,7 @@ const getPostil = () => {
 const daItems = [
   {
     label: 'Digital kilde referanse',
-    icon: 'i-lucide:library',
+    icon: 'i-lucide-library',
     class: '',
     content: '&nbsp;'
       + 'Digitalisert/ oversatt av _Finn B.Andersen_.\n'
@@ -132,7 +135,7 @@ const daItems = [
   },
   {
     label: 'Historisk info - Kirke Postil',
-    icon: 'i-lucide:church',
+    icon: 'i-lucide-church',
     class: '',
     content: '&nbsp;'
       + '**Original værk:**\n'
@@ -151,46 +154,46 @@ const daItems = [
   }
 ]// https://share.google/aimode/p0aviyRrIPS1Ouwdp
 
-const sourceVolume = useSourceVolume()
+const sourceVolume = computed(() => getLenkerVolume(props.title)) // const sourceVolume = useSourceVolume()
 
 const enItems = [
   {
     label: 'Translation - Lenker Reference',
-    icon: 'i-entypo-creative-commons-public-domain',
+    icon: 'i-lucide-book-open-check',
     class: '',
     content: '&nbsp;'
       + 'This version of the postil was **translated by J.N. Lenker D.D.** (1903)\n'
       + '- Source of postil sermons is vol. '
-      + sourceObj.value?.postilRef
+      + (sourceObj.value?.postilRef ?? '')
       + ' of Lenker\'s multivolume work: _The Precious and Sacred Writings of Martin Luther_ (1903)\n'
       + sourceVolume.value
   },
   {
     label: 'Digital Source - USA Library',
-    icon: 'i-lucide:library',
+    icon: 'i-lucide-library',
     class: '',
     content: '&nbsp;'
       + 'Digitized to pdf/txt etc. by _Wellesley College Library_.\n'
       + '- **Digital Source:** [Wellesley College Library]('
-      + sourceObj.value?.urlRef
+      + props.source // sourceObj.value?.urlRef
       + '){:target="_blank" title="The volumes of Lenker\'s Church Postil at archive.org (that contains the original text of this page)"} (archive.org)\n'
       + '- Part of this Library\'s [Collection on Internet Archive](https://archive.org/details/Wellesley_College_Library?tab=collection&query=Lenker&sort=publicdate){:target="_blank" title="The eight (8) volumes of Lenker\'s Church Postil at archive.org"}.\n'
       + '- Wellesley College Library is part of the [The Boston Library Consortium](https://archive.org/details/blc?tab=collection&query=Wellesley){:target="_blank" title="The Boston Library Consortium (on Internet Archive)"}'
   },
   {
     label: 'Historical info - Church Postil',
-    icon: 'i-lucide:church',
+    icon: 'i-lucide-church',
     class: '',
     content: '&nbsp;'
       + '**Original Work:**\n'
       + '- _Luther\'s Church Postil_ (1544)\n'
       + '- **Postil?** The sermons on this page belongs to the '
       + '**' + props.title + '**\n'
-      + sourceObj.value?.differences
+      + (sourceObj.value?.differences ?? '')
   },
   {
     label: 'Optimized for mobile etc.',
-    icon: 'i-circum-mobile-4',
+    icon: 'i-lucide-smartphone',
     class: '',
     content: '&nbsp;'
       + 'Optimized for studies on mobile.\n'
@@ -200,36 +203,37 @@ const enItems = [
 ]
 // https://share.google/aimode/p0aviyRrIPS1Ouwdp
 
-const activeSourceAccordion = ref()
+// const activeSourceAccordion = ref()
 </script>
 
 <template>
-  <UAccordion
+  <details
     v-if="showSourceInfo"
-    v-model="activeSourceAccordion"
-    :items="sourceAccordion"
-    :unmount-on-hide="false"
+    class="group my-4 rounded-lg bg-elevated/50 overflow-hidden"
   >
-    <template #content>
-      <!-- <p class="pb-3.5 text-sm text-muted"></p> -->
-      <UAccordion
-        type="single"
-        :items="route.path.startsWith('/en') ? enItems : daItems"
-        :unmount-on-hide="false"
-        :default-value="['0']"
-        class="pl-4"
-        :ui="{
-          trigger: 'text-base',
-          body: 'text-base text-muted'
-        }"
+    <summary class="flex items-center gap-1.5 px-4 py-3 text-sm font-semibold text-highlighted cursor-pointer list-none hover:bg-elevated/70 group-open:border-b group-open:border-default/60 transition-colors">
+      <UIcon name="i-lucide-history" class="size-5 shrink-0 text-primary" />
+      <span>Source &amp; Publication History</span>
+      <UIcon name="i-lucide-chevron-down" class="size-5 ms-auto text-muted transition-transform group-open:rotate-180" />
+    </summary>
+
+    <div class="p-3 space-y-1.5">
+      <details
+        v-for="(sourceItem, sourceIndex) in (route.path.startsWith('/en') ? enItems : daItems)"
+        :key="sourceIndex"
+        name="source-history-tabs"
+        :open="sourceIndex === 0"
+        class="group/inner border-b border-default/60 last:border-b-0"
       >
-        <template #body="{ item }">
-          <MDC
-            :value="item.content"
-            unwrap="p"
-          />
-        </template>
-      </UAccordion>
-    </template>
-  </UAccordion>
+        <summary class="flex items-center gap-1.5 py-2.5 px-2.5 text-base font-semibold text-highlighted cursor-pointer list-none hover:bg-elevated/60 rounded-md transition-colors">
+          <span>{{ sourceItem.label }}</span>
+          <UIcon name="i-lucide-chevron-down" class="size-5 ms-auto text-muted transition-transform group-open/inner:rotate-180" />
+        </summary>
+        <div class="mx-1 mb-2.5 px-3 py-2.5 rounded-md bg-default/60 border border-default/60 text-sm text-muted leading-relaxed [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+          <MDC :key="`${route.path}-${sourceIndex}`" :value="sourceItem.content" />
+        </div>
+      </details>
+    </div>
+  </details>
 </template>
+
