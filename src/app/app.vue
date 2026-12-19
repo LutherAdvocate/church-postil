@@ -32,7 +32,8 @@ provide('navigation', navigation)
 
 useHead({
   meta: [
-    { name: 'viewport', content: 'width=device-width, initial-scale=1' }
+    { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+    { name: "google-site-verification", content:"MIgb3h5OhKVLjn9R6eisGKboy1Q6lsq5F4BM-xxDHDw" }
   ],
   link: [
     { rel: 'icon', href: '/favicon.ico' }
