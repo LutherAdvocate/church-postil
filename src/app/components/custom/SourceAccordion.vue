@@ -122,19 +122,150 @@ const getPostil = () => {
   }
 }
 
-const daItems = [
+const sourceVolume = computed(() => getLenkerVolume(props.title)) // const sourceVolume = useSourceVolume()
+
+const getCriticalEditions = () => {
+  const segments = route.path.split('/').filter(Boolean) // e.g. ['en', 'advent'] or ['da', 'advent-postil']
+  if (segments.length !== 2) return null
+
+  const postil = segments[1]?.replace('-postil', '')
+
+  switch (postil) {
+    case 'advent':
+      return {
+        wa: 'WA 10/1/2 (_Adventspostille_, 1522)',
+        ea: 'EA 7 (Epistles) & EA 10 (Gospels)',
+        eaDa: 'EA 7 (Epistler) & EA 10 (Evangelier)',
+        noteEn: ''
+      }
+    case 'christmas':
+      return {
+        wa: 'WA 10/1/1 (_Weihnachtspostille_, 1522 — through Epiphany / Jan. 6)',
+        ea: 'EA 7 (Epistles) & EA 10 (Gospels)',
+        eaDa: 'EA 7 (Epistler) & EA 10 (Evangelier)',
+        noteEn: '- Ends on Epiphany / Three Kings Day (January 6). Lenker places the Sundays after Epiphany in Vol. 10, whereas the German _Fastenpostille_ moves them to Lent.'
+      }
+    case 'lent':
+      return {
+        wa: 'WA 17/2 (_Fastenpostille_, 1525 — from 1st Sun. after Epiphany)',
+        ea: 'EA 8 (Epistles) & EA 11 (Gospels)',
+        eaDa: 'EA 8 (Epistler) & EA 11 (Evangelier)',
+        noteEn: '- Begins with the 1st Sunday after Epiphany (in Lenker\'s edition, the Epiphany Sundays appear in Vol. 10 and Easter Sun.–Tue. close Vol. 11).'
+      }
+    case 'easter':
+      return {
+        wa: 'WA 10/1/2 (_Roths Sommerpostille_, 1526) & WA 21 (_Crucigers Sommerpostille_, 1544)',
+        ea: 'EA 8–9 (Epistles) & EA 11–12 (Gospels)',
+        eaDa: 'EA 8–9 (Epistler) & EA 11–12 (Evangelier)',
+        noteEn: '- Lenker\'s Easter Gospel volume (Vol. 12) begins on the 2nd Sunday after Easter (_Misericordias Domini_); Easter Sun.–Tue. appear at the end of Vol. 11.'
+      }
+    case 'trinity1':
+      return {
+        wa: 'WA 10/1/2 (_Roths Sommerpostille_, 1526) & WA 22 (_Crucigers Sommerpostille_, 1544)',
+        ea: 'EA 9 (Epistles) & EA 13 (Gospels)',
+        eaDa: 'EA 9 (Epistler) & EA 13 (Evangelier)',
+        noteEn: '- Originally Part 2 of the Summer Postil (Trinity Sunday through 12th Sunday after Trinity).'
+      }
+    case 'trinity2':
+      return {
+        wa: 'WA 10/1/2 (1526), WA 22 (1544), & WA 17/2 (_Roths Festpostille_, 1527 — All Saints)',
+        ea: 'EA 9 (Epistles), EA 14 (Gospels), & EA 15 (All Saints)',
+        eaDa: 'EA 9 (Epistler), EA 14 (Evangelier), & EA 15 (Allehelgen)',
+        noteEn: '- The All Saints\' Day sermon (included here) originally belonged to the Festival Postil (1527).'
+      }
+    default:
+      return null
+  }
+}
+
+const criticalEditions = computed(() => getCriticalEditions())
+
+const enItems = [
   {
+    label: 'Primary Source & WA / EA Ed.', // Primary Source & Critical Editions (WA / EA)
+    icon: 'i-lucide-church',
+    class: '',
+    content: '&nbsp;'
+      + '**Original Work:** _Martin Luther\'s Church Postil_ (_Kirchenpostille_, 1521–1544)\n'
+      + '- **Postil Section:** **' + (props.title ?? '') + '**\n'
+      + '- **Weimar Edition (WA):** ' + (criticalEditions.value?.wa ?? '') + '\n'
+      + '- **Erlangen Edition (EA):** ' + (criticalEditions.value?.ea ?? '') + '\n'
+      + (criticalEditions.value?.noteEn ?? '')
+  },
+  {
+    label: 'English Translation (Lenker)',
+    icon: 'i-lucide-book-open-check',
+    class: '',
+    content: '&nbsp;'
+      + 'Translated from the German by **J.N. Lenker D.D.** (1903–1909)\n'
+      + '- **Volumes:** Vol. ' + (sourceObj.value?.postilRef ?? '') + ' of _The Precious and Sacred Writings of Martin Luther_\n'
+      + sourceVolume.value
+  },
+  {
+    label: 'Digitization & Web Transcript.', // Print Digitization & Web Transcription
+    icon: 'i-lucide-library',
+    class: '',
+    content: '&nbsp;'
+      + '- **Print Scan:** Digitized from physical volumes by _Wellesley College Library_ on [Internet Archive]('
+      + (sourceObj.value?.urlRef ?? '')
+      + '){:target="_blank" title="The volumes of Lenker\'s Church Postil at archive.org"} (part of the [Wellesley College Library Collection](https://archive.org){:target="_blank"} / [Boston Library Consortium](https://archive.org){:target="_blank"})\n'
+      + (props.source
+        ? '- **Web Transcription:** Transcribed into web format by **Finn B. Andersen** on [www.lutherdansk.dk](' + props.source + '){:target="_blank" title="Source transcription on lutherdansk.dk"}\n'
+        : '')
+  },
+  {
+    label: 'Mobile Study Edition (This App)',
+    icon: 'i-lucide-smartphone',
+    class: '',
+    content: '&nbsp;'
+      + 'Optimized for mobile devices with bilingual English/Danish switching and study tools.\n'
+      + '- Create note / highlight text\n'
+      + '- Create image with quote / note\n'
+      + '- Share notes/ highlighted quote\n'
+      + '- Share quote / og-image'
+      + '- [And much more...](../en/notes){:target="_blank" title="Click to read about how to create notes etc."}\n'
+  }
+]
+
+const parsedSource = computed(() => {
+  if (!props.source) return null
+  try {
+    const url = new URL(props.source)
+    const rawNb = url.searchParams.get('nb')
+    const nb = rawNb ? rawNb.replace(/-/g, ' ') : null
+    url.searchParams.delete('nb')
+    return {
+      href: url.toString(),
+      hostname: url.hostname.replace(/^www\./, ''),
+      nb
+    }
+  } catch {
+    return {
+      href: props.source,
+      hostname: 'Source',
+      nb: null
+    }
+  }
+})
+
+const daItems = [
+{
     label: 'Digital kilde referanse',
     icon: 'i-lucide-library',
     class: '',
     content: '&nbsp;'
-      + 'Digitalisert/ oversatt av _Finn B.Andersen_.\n'
-      + '- **Digital kilde:** [www.lutherdansk.dk]('
-      + props.source
-      + '){:target="_blank" title="Den danske kirkepostille er hentet fra Finn B.Andersens site; www.lutherdansk.dk"}\n'
+      + (parsedSource.value?.nb
+        ? parsedSource.value.nb + '.\n'
+          + '- **Digital kilde:** [' + parsedSource.value.hostname + ']('
+          + parsedSource.value.href
+          + '){:target="_blank" title="Digital kilde til denne prædiken"}'
+        : 'Digitalisert/ oversatt av _Finn B.Andersen_.\n'
+          + '- **Digital kilde:** [www.lutherdansk.dk]('
+          + (parsedSource.value?.href ?? props.source)
+          + '){:target="_blank" title="Den danske kirkepostille er hentet fra Finn B.Andersens site; www.lutherdansk.dk"}')
   },
   {
-    label: 'Historisk info - Kirke Postil',
+    label: 'Historisk publikasjon history',
     icon: 'i-lucide-church',
     class: '',
     content: '&nbsp;'
@@ -144,63 +275,18 @@ const daItems = [
       + '**' + getPostil() + '**'
   },
   {
-    label: 'Optimalisert for mobil',
-    icon: 'i-circum-mobile-4',
-    class: '',
-    content: '&nbsp;'
-      + 'Optimized for studies on mobile.\n'
-      + 'Read more:\n'
-      + '- [Create note or highlight text etc.](../da/notes){:target="_blank" title="Click to read about how to create notes etc."}\n'
-  }
-]// https://share.google/aimode/p0aviyRrIPS1Ouwdp
-
-const sourceVolume = computed(() => getLenkerVolume(props.title)) // const sourceVolume = useSourceVolume()
-
-const enItems = [
-  {
-    label: 'Translation - Lenker Reference',
-    icon: 'i-lucide-book-open-check',
-    class: '',
-    content: '&nbsp;'
-      + 'This version of the postil was **translated by J.N. Lenker D.D.** (1903)\n'
-      + '- Source of postil sermons is vol. '
-      + (sourceObj.value?.postilRef ?? '')
-      + ' of Lenker\'s multivolume work: _The Precious and Sacred Writings of Martin Luther_ (1903)\n'
-      + sourceVolume.value
-  },
-  {
-    label: 'Digital Source - USA Library',
-    icon: 'i-lucide-library',
-    class: '',
-    content: '&nbsp;'
-      + 'Digitized to pdf/txt etc. by _Wellesley College Library_.\n'
-      + '- **Digital Source:** [Wellesley College Library]('
-      + props.source // sourceObj.value?.urlRef
-      + '){:target="_blank" title="The volumes of Lenker\'s Church Postil at archive.org (that contains the original text of this page)"} (archive.org)\n'
-      + '- Part of this Library\'s [Collection on Internet Archive](https://archive.org/details/Wellesley_College_Library?tab=collection&query=Lenker&sort=publicdate){:target="_blank" title="The eight (8) volumes of Lenker\'s Church Postil at archive.org"}.\n'
-      + '- Wellesley College Library is part of the [The Boston Library Consortium](https://archive.org/details/blc?tab=collection&query=Wellesley){:target="_blank" title="The Boston Library Consortium (on Internet Archive)"}'
-  },
-  {
-    label: 'Historical info - Church Postil',
-    icon: 'i-lucide-church',
-    class: '',
-    content: '&nbsp;'
-      + '**Original Work:**\n'
-      + '- _Luther\'s Church Postil_ (1544)\n'
-      + '- **Postil?** The sermons on this page belongs to the '
-      + '**' + props.title + '**\n'
-      + (sourceObj.value?.differences ?? '')
-  },
-  {
-    label: 'Optimized for mobile etc.',
+    label: 'Optimalisert for mobile studies',
     icon: 'i-lucide-smartphone',
     class: '',
     content: '&nbsp;'
-      + 'Optimized for studies on mobile.\n'
-      + 'Read more:\n'
-      + '- [Create note or highlight text etc.](../da/notes){:target="_blank" title="Click to read about how to create notes etc."}\n'
-  }
-]
+    + 'Optimalisert for mobile, med mulighet for å veksle mellom engelsk og dansk, samt studieverktøy.\n'
+    + '- Lag notat / marker tekst\n'
+    + '- Lag bilde med sitat / notat\n'
+    + '- Del notater / markert sitat\n'
+    + '- Del sitat / bilde\n'
+    + '- [Med mye mer...](../en/notes){:target="_blank" title="Klikk for å lese om hvordan du lager notater osv."}\n'  }
+] // https://share.google/aimode/p0aviyRrIPS1Ouwdp
+
 // https://share.google/aimode/p0aviyRrIPS1Ouwdp
 
 // const activeSourceAccordion = ref()
@@ -225,10 +311,12 @@ const enItems = [
         :open="sourceIndex === 0"
         class="group/inner border-b border-default/60 last:border-b-0"
       >
-        <summary class="flex items-center gap-1.5 py-2.5 px-2.5 text-base font-semibold text-highlighted cursor-pointer list-none hover:bg-elevated/60 rounded-md transition-colors">
+        <summary class="flex items-center gap-2 py-2.5 px-2.5 text-base font-semibold text-highlighted cursor-pointer list-none hover:bg-elevated/60 rounded-md transition-colors">
+          <UIcon v-if="sourceItem.icon" :name="sourceItem.icon" class="size-4 shrink-0 text-primary" />
           <span>{{ sourceItem.label }}</span>
           <UIcon name="i-lucide-chevron-down" class="size-5 ms-auto text-muted transition-transform group-open/inner:rotate-180" />
         </summary>
+
         <div class="mx-1 mb-2.5 px-3 py-2.5 rounded-md bg-default/60 border border-default/60 text-sm text-muted leading-relaxed [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
           <MDC :key="`${route.path}-${sourceIndex}`" :value="sourceItem.content" />
         </div>

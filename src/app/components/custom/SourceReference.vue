@@ -8,10 +8,30 @@ const props = defineProps({
 
 const route = useRoute()
 
-// Using computed ensures it updates if route.path changes
 const sourceVolume = computed(() => {
   if (route.path.startsWith('/da')) return ''
   return getLenkerVolume(props.title)
+})
+
+const parsedSource = computed(() => {
+  if (!props.source) return null
+  try {
+    const url = new URL(props.source)
+    const rawNb = url.searchParams.get('nb')
+    const nb = rawNb ? rawNb.replace(/-/g, ' ') : null
+    url.searchParams.delete('nb')
+    return {
+      href: url.toString(),
+      hostname: url.hostname.replace(/^www\./, ''),
+      nb
+    }
+  } catch {
+    return {
+      href: props.source,
+      hostname: 'Kilde',
+      nb: null
+    }
+  }
 })
 
 const showSourceInfo = computed(() => {
@@ -40,15 +60,15 @@ const showSourceInfo = computed(() => {
     class="my-6"
   />
   <UAlert
-    v-if="route.path.startsWith('/da') && showSourceInfo"
+    v-if="route.path.startsWith('/da') && showSourceInfo && parsedSource"
     title="Kilde"
-    description="Translated by Finn B.Andersen"
+    :description="parsedSource.nb || 'Translated by Finn B. Andersen'"
     color="neutral"
     variant="outline"
     :actions="[
       {
-        label: 'www.lutherdansk.dk',
-        to: props.source,
+        label: parsedSource.hostname,
+        to: parsedSource.href,
         target: '_blank'
       }
     ]"
