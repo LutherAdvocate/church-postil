@@ -28,4 +28,4 @@ logs
 .history
 
 # IGNORE NODEJS DEVELOPMENT
-_bible-build
+_nodejs
